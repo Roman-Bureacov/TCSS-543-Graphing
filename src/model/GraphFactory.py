@@ -8,7 +8,7 @@ Note that this is dedicated to making network flow graphs
 """
 import random
 
-from src.model.graph import Graph, GraphAdjacencyList, Node
+from model.graph import Graph, GraphAdjacencyList, Node
 
 
 class GraphFactory:

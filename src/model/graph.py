@@ -165,9 +165,9 @@ class ResidualGraph(Graph):
         # TODO: bound?
         if flow > self.graph.weight(u, v): 
             raise ValueError("flow over capacity")
-        
-        self.residual_edges[(u, v)] += flow
-        self.residual_edges[(v, u)] -= flow
+        # I switch the operators
+        self.residual_edges[(u, v)] -= flow
+        self.residual_edges[(v, u)] += flow
 
 class Node:
     """Basic representation of a node in a graph"""
