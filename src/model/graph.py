@@ -155,9 +155,14 @@ class Graph(ABC):
         raise NotImplementedError
 
 class ResidualGraph(Graph):
-    """Creates a residual graph from an existing graph"""
+    """Creates a residual graph from an existing graph
+
+    The residual graph is immutable, but the flow can be adjusted freely.
+
+    """
 
     def __init__(self, graph):
+        super().__init__(graph.source, graph.sink)
         self.graph = graph
         self.residual_edges = {}
 
@@ -171,6 +176,18 @@ class ResidualGraph(Graph):
 
             self.residual_edges[(u, v)] = 0
             self.residual_edges[(v, u)] = 0
+
+    def flow(self, u: Node, v: Node) -> tuple[int, int]:
+        """Returns the u-v flow in this residual graph.
+
+        Args:
+            u: a node
+            v: another node
+
+        Returns:
+            a tuple, where the first number is the u-v flow, and the second number is the v-u flow
+        """
+        return self.residual_edges[(u, v)], self.residual_edges[(v, u)]
             
     def add_flow(self, u: Node, v: Node, flow: int) -> None:
         """Add flow to an edge in the graph
@@ -188,6 +205,41 @@ class ResidualGraph(Graph):
         self.residual_edges[(u, v)] += flow
         self.residual_edges[(v, u)] -= flow
 
+    @override
+    def adjacent_to(self, u: Node) -> list[Node]:
+        return self.graph.adjacent_to(u)
+
+    @override
+    def weight(self, u: Node, v: Node) -> int:
+        raise RuntimeError("Cannot modify residual graph")
+
+    @override
+    def add_node(self, u: Node) -> None:
+        raise RuntimeError("Cannot modify residual graph")
+
+    @override
+    def remove_node(self, u: Node) -> None:
+        raise RuntimeError("Cannot modify residual graph")
+
+    @override
+    def add_edge(self, u: Node, v: Node, weight: int) -> None:
+        raise RuntimeError("Cannot modify residual graph")
+
+    @override
+    def remove_edge(self, u: Node, v: Node) -> None:
+        raise RuntimeError("Cannot modify residual graph")
+
+    @override
+    def nodes(self) -> list[Node]:
+        return self.graph.nodes()
+
+    @override
+    def edges(self) -> list[tuple[Node, Node]]:
+        return self.graph.edges()
+
+    @override
+    def __str__(self) -> str:
+        return self.graph.__str__()
 
 
 class GraphAdjacencyList(Graph):
