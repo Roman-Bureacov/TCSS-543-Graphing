@@ -23,9 +23,41 @@ class Edge:
         self.v = v
         self.capacity = capacity
         self.flow = 0
+class Graphh:
 
-from abc import abstractmethod, ABC
-from typing import override
+    def __init__(self):
+        self.adj: dict[Node, list[Edge]] = {}
+
+    def add_edge(self, u: Node, v: Node, capacity: int):
+        if u not in self.adj:
+            self.adj[u] = []
+
+        if v not in self.adj:
+            self.adj[v] = []
+
+        edge = Edge(u, v, capacity)
+
+        # Both nodes reference the same Edge object.
+        self.adj[u].append(edge)
+
+        if u != v:
+            self.adj[v].append(edge)
+
+    def add_edge_txt(self, text: str): #<from-node>TAB<to-node>TAB<capacity>
+        u, v, capacity = text.strip().split("\t")
+
+        # Reuse existing Node objects.
+        nodes = {node.name: node for node in self.adj}
+
+        if u not in nodes:
+            nodes[u] = Node(u)
+
+        if v not in nodes:
+            nodes[v] = Node(v)
+
+        self.add_edge(nodes[u], nodes[v], int(capacity))
+    #def import_from_file(self, filename: str):
+ 
 
 class Graph(ABC):
     """An abstract class for a network flow graph

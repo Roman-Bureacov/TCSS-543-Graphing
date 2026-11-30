@@ -1,110 +1,184 @@
 
-from model.graph import Graph, Node, Edge
+from collections import deque
+from model.graph import Graphh, Node, Edge
 
 
-class ScalingFulkerson(Graph):
+class ScalingFulkerson:
 
-    def __init__(self):
-        # Hash maps to store forward and backward edges
-        # Example: A ----10----> B
-        # hashMap[A] = [Edge(A, B, 10)]  // forward A to B if (Key == A == Edge.u)
-        # hashMap[B] = [Edge(A, B, 10)]  // backward B to A if (Key == B == Edge.v)
-        self.adj: dict[Node, list[Edge]] = {}
-
-
-    def add_edge(self, u: Node, v: Node, weight: int) -> None:
-        if u not in self.adj:
-            self.adj[u] = []
-
-        if v not in self.adj:
-            self.adj[v] = []
-
-        edge = Edge(u, v, weight)
-
-        # Both nodes reference the same Edge object
-        self.adj[u].append(edge)
-        self.adj[v].append(edge)
-    def add_node(self, node):
-        pass
-
-    def remove_node(self, node):
-        pass
-
-    def __str__(self):
-        return "ScalingFulkerson"
-
-    def adjacent_to(self, u: Node) -> list[Node]:
-        raise NotImplementedError
-
-    def weight(self, u: Node, v: Node) -> int:
-        raise NotImplementedError
-
-    def nodes(self) -> list[Node]:
-        raise NotImplementedError
-
-    def edges(self) -> list[tuple[Node, Node]]:
-        raise NotImplementedError
-
-    def remove_edge(self, u: Node, v: Node):
-        raise NotImplementedError
-
-    def to_string(self) -> str:
-        result = []
-
-        for u in self.adj:
-            result.append(f"Node {u}:")
-
-            for edge in self.adj[u]:
-
-                # Only print each original edge once
-                if edge.u != u:
-                    continue
-
-                forward = edge.capacity - edge.flow
-                backward = edge.flow
-
-                result.append(
-                    f"  {edge.u} -> {edge.v} | "
-                    f"capacity={edge.capacity}, "
-                    f"flow={edge.flow}, "
-                    f"forward_residual={forward}, "
-                    f"backward_residual={backward}"
-                )
-
-        return "\n".join(result)
+    def __init__(self, graph: Graphh):
+        self.graph = graph
 
     # ==============================
-    # Scaling Ford-Fulkerson
+    # Find Maximum Capacity
     # ==============================
 
     def find_max_capacity(self) -> int:
-        # TODO: Find maximum original edge capacity
-        pass
+        max_capacity = 0
+
+        for u in self.graph.adj:
+            for edge in self.graph.adj[u]:
+                if edge.u == u:
+                    max_capacity = max(max_capacity, edge.capacity)
+
+        return max_capacity
+
+    # ==============================
+    # BFS - Find Augmenting Path
+    # ==============================
 
     def find_augmenting_path(
         self, source: Node, sink: Node, delta: int
     ) -> list[tuple[Edge, bool]] | None:
 
-        # TODO: find_augmenting_path
-        pass
+        if source not in self.graph.adj or sink not in self.graph.adj:
+            return None
+
+        if source == sink:
+            return None
+
+        # BFS data structures
+        queue = deque([source])
+        visited = {source}
+
+        # parent[node] = (previous_node, edge, direction)
+        parent: dict[Node, tuple[Node, Edge, bool]] = {}
+
+        while queue:
+
+            # FIFO: remove the first node
+            u = queue.popleft()
+
+            if u == sink:
+                break
+
+            for edge in self.graph.adj[u]:
+
+                if edge.u == u:
+                    # Forward residual edge
+                    v = edge.v
+                    residual = edge.capacity - edge.flow
+                    forward = True
+
+                else:
+                    # Backward residual edge
+                    v = edge.u
+                    residual = edge.flow
+                    forward = False
+
+                # Only traverse edges with enough residual capacity
+                if residual >= delta and v not in visited:
+
+                    visited.add(v)
+                    parent[v] = (u, edge, forward)
+                    queue.append(v)
+
+        # No augmenting path found
+        if sink not in visited:
+            return None
+
+        # ==============================
+        # Reconstruct Augmenting Path
+        # ==============================
+
+        path: list[tuple[Edge, bool]] = []
+        current = sink
+
+        while current != source:
+
+            previous, edge, forward = parent[current]
+
+            path.append((edge, forward))
+
+            current = previous
+
+        # Reverse path into source-to-sink order
+        path.reverse()
+
+        return path
+
+    # ==============================
+    # Find Bottleneck
+    # ==============================
 
     def find_bottleneck(
         self, path: list[tuple[Edge, bool]]
     ) -> int:
 
-        # TODO: find_bottleneck
+        return min(
+            edge.capacity - edge.flow if forward else edge.flow
+            for edge, forward in path
+        )
 
-        pass
+    # ==============================
+    # Augment Flow
+    # ==============================
 
     def augment_flow(
         self, path: list[tuple[Edge, bool]], bottleneck: int
     ) -> None:
 
-        # TODO: augment_flow
+        for edge, forward in path:
 
-        pass
+            if forward:
+                edge.flow += bottleneck
+            else:
+                edge.flow -= bottleneck
+
+    # ==============================
+    # Scaling Ford-Fulkerson
+    # ==============================
 
     def max_flow(self, source: Node, sink: Node) -> int:
 
-        # TODO: max_flow
-        raise NotImplementedError
+        if source == sink:
+            return 0
+
+        if source not in self.graph.adj or sink not in self.graph.adj:
+            return 0
+
+        # Reset all flows
+        for u in self.graph.adj:
+            for edge in self.graph.adj[u]:
+                if edge.u == u:
+                    edge.flow = 0
+
+        # Find the maximum edge capacity
+        max_capacity = self.find_max_capacity()
+
+        if max_capacity <= 0:
+            return 0
+
+        # Largest power of two <= max_capacity
+        delta = 1
+
+        while delta * 2 <= max_capacity:
+            delta *= 2
+
+        total_flow = 0
+
+        # Capacity scaling loop
+        while delta >= 1:
+
+            while True:
+
+                # Find augmenting path using BFS
+                path = self.find_augmenting_path(
+                    source, sink, delta
+                )
+
+                # No more eligible paths
+                if path is None:
+                    break
+
+                # Find bottleneck
+                bottleneck = self.find_bottleneck(path)
+
+                # Augment flow
+                self.augment_flow(path, bottleneck)
+
+                total_flow += bottleneck
+
+            # Move to the next scaling phase
+            delta //= 2
+
+        return total_flow
