@@ -231,12 +231,11 @@ class ResidualGraph(Graph):
 
         """
         # TODO: bound?
-        if flow > self.graph.weight(u, v): 
+        if flow > self.graph.weight(u, v):
             raise ValueError("flow over capacity")
-        
-        self.residual_edges[(u, v)] += flow
-        self.residual_edges[(v, u)] -= flow
 
+        self.residual_edges[(u, v)] -= max(flow, 0)
+        self.residual_edges[(v, u)] += min(flow, self.graph.weight(u, v))
     @override
     def adjacent_to(self, u: Node) -> list[Node]:
         return self.graph.adjacent_to(u)
