@@ -227,15 +227,16 @@ class ResidualGraph(Graph):
         Args:
             u: a node
             v: a node
-            flow: the flow to add
+            flow: the positive-number flow to add
 
         """
-        # TODO: bound?
         if flow > self.graph.weight(u, v):
             raise ValueError("flow over capacity")
+        if flow < 0:
+            raise ValueError("flow must be positive")
 
-        self.residual_edges[(u, v)] -= max(flow, 0)
-        self.residual_edges[(v, u)] += min(flow, self.graph.weight(u, v))
+        self.residual_edges[(u, v)] = max(flow - self.residual_edges[(v, u)] , 0)
+        self.residual_edges[(v, u)] = min(flow + self.residual_edges[(v, u)] , self.graph.weight(u, v))
     @override
     def adjacent_to(self, u: Node) -> list[Node]:
         return self.graph.adjacent_to(u)
