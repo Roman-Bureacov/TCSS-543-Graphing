@@ -6,6 +6,7 @@ to the GraphFactory which will make random graphs as necessary.
 Note that this is dedicated to making network flow graphs
 
 """
+import pathlib
 import random
 
 from src.model.graph import Graph, GraphAdjacencyList, Node
@@ -45,7 +46,7 @@ class GraphFactory:
             p: probability of an edge between two nodes
             max_weight: maximum weight of any random edge in the graph, inclusive
 
-        throws:
+        Raises:
             ValueError
         """
 
@@ -118,3 +119,60 @@ class GraphFactory:
             seed: seed for random graphs
         """
         GraphFactory.r.seed(seed)
+        
+    @staticmethod
+    def graph_from_file(file: str) -> Graph:
+        """Creates a graph from an existing file
+        
+        The file name is read relative to the directory where src exists.
+        
+        Args:
+            file: file name
+            
+        Raises:
+            FileNotFoundError: if the file could not be found
+        """
+
+        root = pathlib.Path(pathlib.Path(__file__).resolve().parent / ".." / ".." / "data").resolve()
+        path = pathlib.Path(root / file).resolve()
+
+        try:
+            # data structures for later building the graph
+            nodes: dict[str, Node] = dict()
+            edges: set[tuple[Node, Node, int]] = set()
+
+            with open(path, "r") as f:
+                text = f.read()
+
+                for line in text.split("\n"):
+                    # node_u node_v weight
+                    # extract all node and edge information
+                    split = line.split()
+                    if len(split) == 0: break
+                    u, v, w = line.split()
+                    k = nodes.keys()
+                    if u not in k:
+                        nodes[u] = Node(u)
+                    if v not in k:
+                        nodes[v] = Node(v)
+
+                    edges.add((nodes[u], nodes[v], int(w)))
+
+            # Source and sink should be guaranteed
+            s = nodes.pop("s")
+            t = nodes.pop("t")
+            graph = GraphAdjacencyList(s, t)
+            graph.add_node(s)
+            graph.add_node(t)
+            for n in nodes.values():
+                graph.add_node(n)
+
+            for u, v, w in edges:
+                graph.add_edge(u, v, w)
+
+            return graph
+
+        except FileNotFoundError:
+            raise FileNotFoundError("Either file does not exist or there is no `data` directory adjacent to `src`")
+
+
