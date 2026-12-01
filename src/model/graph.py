@@ -316,8 +316,8 @@ class GraphAdjacencyList(Graph):
     @override
     def add_edge(self, u: Node, v: Node, weight: int) -> None:
         k = self.edges.keys()
-        if u not in k: raise ValueError("u is not a node in the graph")
-        if v not in k: raise ValueError("v is not a node in the graph")
+        if u not in k: raise ValueError(f"\"{u}\" is not a node in the graph")
+        if v not in k: raise ValueError(f"\"{v}\" is not a node in the graph")
         e = (u, v)
         self.edges[u].add(v)
         self.weights[e] = weight
