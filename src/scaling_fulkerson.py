@@ -29,6 +29,7 @@ def find_augmenting_path(
 
     if source == sink:
         return None
+    graph.metrics.path_searches += 1
 
     queue = deque([source])
     visited = {source}
@@ -133,8 +134,11 @@ def augment_flow(
 # ==============================
 
 def find_max_flow(
-    graph: Graph, source: Node, sink: Node
+    graph: Graph, source: Node | None = None, sink: Node | None = None
 ) -> int:
+    if not source: source = graph.source
+    if not sink: sink = graph.sink
+
     if source == sink:
         return 0
 
