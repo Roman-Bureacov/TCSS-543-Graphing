@@ -393,7 +393,13 @@ class GraphAdjacencyMatrix(Graph):
 
     @override
     def adjacent_to(self, u: Node) -> list[Node]:
-        pass
+        l = []
+
+        for n in range(len(self.matrix)):
+            if self.matrix[self.indices[u]][n] is not None:
+                l.append(n)
+
+        return l
 
     @override
     def weight(self, u: Node, v: Node) -> int:
