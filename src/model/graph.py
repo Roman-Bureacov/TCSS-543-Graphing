@@ -29,6 +29,8 @@ class Graphh:
 
     def __init__(self):
         self.adj: dict[Node, list[Edge]] = {}
+        self.source: Node | None = None
+        self.sink: Node | None = None
 
     def add_edge(self, u: Node, v: Node, capacity: int):
         if u not in self.adj:
@@ -36,6 +38,13 @@ class Graphh:
 
         if v not in self.adj:
             self.adj[v] = []
+
+        # Identify source and sink.
+        for node in (u, v):
+            if node.name == "s":
+                self.source = node
+            elif node.name == "t":
+                self.sink = node
 
         edge = Edge(u, v, capacity)
 
@@ -46,7 +55,7 @@ class Graphh:
             self.adj[v].append(edge)
 
     def add_edge_txt(self, text: str): #<from-node>TAB<to-node>TAB<capacity>
-        u, v, capacity = text.strip().split("\t")
+        u, v, capacity = text.strip().split()
 
         # Reuse existing Node objects.
         nodes = {node.name: node for node in self.adj}
@@ -58,7 +67,13 @@ class Graphh:
             nodes[v] = Node(v)
 
         self.add_edge(nodes[u], nodes[v], int(capacity))
-    #def import_from_file(self, filename: str):
+    def import_from_file(self, filename: str):
+        with open(filename, "r", encoding="utf-8") as file:
+            for line in file:
+                if line.strip():
+                    self.add_edge_txt(line)
+
+
  
 
 class Graph(ABC):

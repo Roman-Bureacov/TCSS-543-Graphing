@@ -1,13 +1,13 @@
 
 from collections import deque
 from model.graph import Graphh, Node, Edge
-
+from model.AlgorithmMetrics import AlgorithmMetrics
 
 class ScalingFulkerson:
 
     def __init__(self, graph: Graphh):
         self.graph = graph
-
+        self.metrics = AlgorithmMetrics()  # METRIC
     # ==============================
     # Find Maximum Capacity
     # ==============================
@@ -35,6 +35,7 @@ class ScalingFulkerson:
 
         if source == sink:
             return None
+        self.metrics.path_searches += 1  # METRIC
 
         # BFS data structures
         queue = deque([source])
@@ -52,6 +53,8 @@ class ScalingFulkerson:
                 break
 
             for edge in self.graph.adj[u]:
+
+                self.metrics.edge_examinations += 1  # METRIC
 
                 if edge.u == u:
                     # Forward residual edge
@@ -124,11 +127,19 @@ class ScalingFulkerson:
             else:
                 edge.flow -= bottleneck
 
+        self.metrics.augmentations += 1 # METRICS
+
     # ==============================
     # Scaling Ford-Fulkerson
     # ==============================
 
-    def max_flow(self, source: Node, sink: Node) -> int:
+    def max_flow(self) -> int:
+
+        source = self.graph.source
+        sink = self.graph.sink
+
+        if source is None or sink is None:
+            raise ValueError("Graph is missing source or sink")
 
         if source == sink:
             return 0

@@ -1,40 +1,46 @@
+from pathlib import Path
+from time import perf_counter
+
 from model.graph import Graphh
 from controller.ScalingFulkerson import ScalingFulkerson
 
 
 def main():
 
-    graph = Graphh()
+    data_dir = Path("../data/samples")
 
-    # Construct graph using tab-separated strings.
-    #<from-node>TAB<to-node>TAB<capacity>
-    graph.add_edge_txt("s\tA\t10")
-    graph.add_edge_txt("s\tB\t8")
-    graph.add_edge_txt("A\tB\t3")
-    graph.add_edge_txt("A\tt\t7")
-    graph.add_edge_txt("B\tt\t10")
+    for filename in sorted(data_dir.rglob("*.txt")):
 
-    # Retrieve existing Node objects.
-    nodes = {node.name: node for node in graph.adj}
+        # Exclude documentation and output files.
+        if filename.name.lower().replace(" ", "") in (
+            "readme.txt", "output.txt"
+        ):
+            continue
 
-    source = nodes["s"]
-    sink = nodes["t"]
+        # Load a fresh graph.
+        graph = Graphh()
+        graph.import_from_file(str(filename))
 
-    # Run Scaling Ford-Fulkerson.
-    algorithm = ScalingFulkerson(graph)
+        algorithm = ScalingFulkerson(graph)
 
-    max_flow = algorithm.max_flow(source, sink)
+        # Run algorithm and measure execution time.
+        start = perf_counter()
+        max_flow = algorithm.max_flow()
+        runtime = (perf_counter() - start) * 1000
 
-    print(f"Maximum flow: {max_flow}")
+        # Print graph information.
+        print("\n" + "=" * 50)
+        print(f"Graph type: {filename.parent.name}")
+        print(f"Filename: {filename.name}")
+        print(f"Vertices: {len(graph.adj)}")
+        print(f"Edges: {sum(1 for u in graph.adj for e in graph.adj[u] if e.u == u)}")
 
-    # Print final flow on each original edge.
-    for u in graph.adj:
-        for edge in graph.adj[u]:
-            if edge.u == u:
-                print(
-                    f"{edge.u} -> {edge.v}: "
-                    f"{edge.flow}/{edge.capacity}"
-                )
+        # Print algorithm metrics.
+        print(f"Maximum flow: {max_flow}")
+        print(f"Execution time: {runtime:.4f} ms")
+        print(f"Edge examinations: {algorithm.metrics.edge_examinations}")
+        print(f"Augmentations: {algorithm.metrics.augmentations}")
+        print(f"Path searches: {algorithm.metrics.path_searches}")
 
 
 if __name__ == "__main__":
