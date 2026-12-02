@@ -367,29 +367,28 @@ Nodes: {n}
         return s
 
 class GraphAdjacencyMatrix(Graph):
-    def __init__(self, source: Node, sink: Node, nodes: list[Node]):
+    def __init__(self, source: Node, sink: Node, initial_capacity: int = 16):
         """initializes a graph represented by an adjacency matrix
-
-        This graph does not permit a change in nodes, but allows for
-        creation and deletion of edges.
 
         Args:
             source: the flow source node
             sink: the flow sink node
-            nodes: the collection of all nodes in the graph
+            initial_capacity: the initial number of nodes to support
 
         """
         super().__init__(source, sink)
+        # this will keep track of available indices
+        self._available_indices: list[int] = [i for i in range(initial_capacity)]
+
         # initialize the matrix to None (no edge)
         self.matrix: list[list[int | None]] = [
-            [None for _ in range(len(nodes))]
-            for _ in range(len(nodes))
+            [None for _ in range(initial_capacity)]
+            for _ in range(initial_capacity)
         ] # mapping is: rows are u and columns are v
 
         # map nodes to an index
         self.indices: dict[Node, int] = {}
-        for i, n in enumerate(nodes): self.indices[n] = i
-        self.nodes = {n for n in nodes} # dupe the list into a set
+        self.nodes: set[Node] = set()
 
     @override
     def adjacent_to(self, u: Node) -> list[Node]:
@@ -409,11 +408,35 @@ class GraphAdjacencyMatrix(Graph):
 
     @override
     def add_node(self, u: Node) -> None:
-        raise NotImplementedError()
+        if len(self._available_indices) > 0:
+            # there is a free index to take
+            i = self._available_indices.pop()
+        else: # make up an index and expand
+            i = len(self.matrix)
+            l = len(self.matrix)
+            new_matrix: list[list[int | None]] = [
+                [None for _ in range(l * 2)]
+                for i in range(l * 2)
+            ] # double the size, akin to an array list expanding
+
+            # copy data over
+            for i in range(l):
+                for j in range(l):
+                    new_matrix[i][j] = self.matrix[i][j]
+
+            # make new indices
+            for i in range(l): self._available_indices.append(i + l)
+
+            self.matrix = new_matrix # finally, reassign matrix
+            
+        self.indices[u] = i
+        self.nodes.add(u)
 
     @override
     def remove_node(self, u: Node) -> None:
-        raise NotImplementedError()
+        i = self.indices.pop(u)
+        self._available_indices.append(i)
+        self.nodes.remove(u)
 
     @override
     def add_edge(self, u: Node, v: Node, weight: int) -> None:
