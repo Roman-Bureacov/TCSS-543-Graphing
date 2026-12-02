@@ -12,6 +12,8 @@ notation is: edges are (u, v) where an edge goes from u to v
 import math
 import random
 
+from metrics import Metrics
+
 class Node:
     name: str
 
@@ -63,6 +65,7 @@ from typing import Protocol
 class Graph(Protocol):
     source: Node
     sink: Node
+    metrics: Metrics = Metrics()
 
     def __init__(self, edges: set[Node]):
         """
@@ -241,7 +244,7 @@ Nodes: {node_str}
 {edges_str}
 """
 
-class AdjacencyMatrix:
+class AdjacencyMatrix(Graph):
     def __init__(self, node: set[Node]):
         """initializes a graph represented by an adjacency matrix
 
