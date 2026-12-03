@@ -193,7 +193,14 @@ class ResidualGraph(Graph):
 
     """
 
-    def __init__(self, graph):
+    def __init__(self, graph: Graph):
+        """Creates a residual graph from an existing graph
+
+        The residual graph does not permit permutating the edges or nodes.
+
+        Args:
+            graph: the existing graph to turn into a residual graph
+        """
         super().__init__(graph.source, graph.sink)
         self.graph = graph
         self.residual_edges = {}
