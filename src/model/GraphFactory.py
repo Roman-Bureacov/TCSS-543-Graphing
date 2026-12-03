@@ -8,8 +8,9 @@ Note that this is dedicated to making network flow graphs
 """
 import pathlib
 import random
+from enum import Enum
 
-from src.model.graph import Graph, GraphAdjacencyList, Node
+from src.model.graph import Graph, GraphAdjacencyList, Node, GraphAdjacencyMatrix
 
 
 class GraphFactory:
@@ -21,6 +22,16 @@ class GraphFactory:
 
     r = random.Random()
     """The random device used by the graph factory"""
+
+    class GraphType(Enum):
+        """Enumeration of graph types that can be made by this factory"""
+
+        GRAPH_ADJ_LIST = 0
+        """Constant to create an adjacency list"""
+
+        GRAPH_ADJ_MAT = 1
+        """Constant to create an adjacency matrix"""
+
 
     def __init__(self):
         """Raises an exception
@@ -34,7 +45,7 @@ class GraphFactory:
         raise RuntimeError('GraphFactory is a static class')
 
     @staticmethod
-    def random_graph(n: int, p: float, max_weight: int = 1) -> Graph:
+    def random_graph(n: int, p: float, max_weight: int = 1, graph_type: GraphType = GraphType.GRAPH_ADJ_LIST) -> Graph:
         """Creates a random graph
 
         Creates a random graph with n nodes. Edges are randomly weighted
@@ -45,20 +56,19 @@ class GraphFactory:
             n: number of nodes in the graph (at least 2, the source and sink)
             p: probability of an edge between two nodes
             max_weight: maximum weight of any random edge in the graph, inclusive
+            graph_type: the type of graph to make
 
         Raises:
             ValueError
         """
 
         if n < 2: raise ValueError('n must be at least 2')
-        s = Node("source")
-        t = Node("sink")
-        g = GraphAdjacencyList(s, t)
-
+        g = GraphFactory._make_graph(graph_type)
         nodes = [ Node(f"n{i}") for i in range(n - 2) ] # create the rest of the nodes
-        nodes.insert(0, s)
-        nodes.append(t)
         for n_i in nodes: g.add_node(n_i)
+        # after adding the rest of the nodes, make the list complete
+        nodes.insert(0, g.source)
+        nodes.append(g.sink)
 
         # the method: you can only create edges that go from low to high, but not high to low
         for i in range(n):
@@ -74,7 +84,7 @@ class GraphFactory:
         return g
 
     @staticmethod
-    def mesh_graph(n: int) -> Graph:
+    def mesh_graph(n: int, ) -> Graph:
         """Creates a mesh graph
 
         For further information on what a mesh graph is:
@@ -89,7 +99,10 @@ class GraphFactory:
         raise NotImplementedError
 
     @staticmethod
-    def bipartite_graph(x: int, y: int, min_edges: int = 1, max_edges: int = 3) -> Graph:
+    def bipartite_graph(
+            x: int, y: int,
+            min_edges: int = 1, max_edges: int = 3,
+            graph_type: GraphType = GraphType.GRAPH_ADJ_LIST) -> Graph:
         """Creates a bipartite graph
 
         Args:
@@ -97,6 +110,7 @@ class GraphFactory:
             y: number of nodes in the right of the bipartite graph
             min_edges: minimum number of edges required per node in x to y
             max_edges: the maximum number of edges per node in x to y
+            graph_type: the type of graph to create
 
         Raises:
             ValueError: if x, y < 1, for there must be at least one matching
@@ -108,10 +122,10 @@ class GraphFactory:
         if max_edges < min_edges: raise ValueError('illegal condition: max edges < min edges')
         if min_edges < 0: raise ValueError('illegal condition: min edges < 0')
 
-        s = Node("s")
-        t = Node("t")
-        g = GraphAdjacencyList(s, t)
+        g = GraphFactory._make_graph(graph_type)
 
+        s = g.source
+        t = g.sink
         set_x = {Node(f"n{i}") for i in range(x)}
         set_y = {Node(f"n{x + i}") for i in range(y)}
 
@@ -224,4 +238,27 @@ class GraphFactory:
         except FileNotFoundError:
             raise FileNotFoundError("Either file does not exist or there is no `data` directory adjacent to `src`")
 
+    @staticmethod
+    def _make_graph(graph_type: GraphType) -> Graph:
+        """Creates an empty graph to work with
+
+        instantiates with nodes source s and sink t already defined
+        and added to the graph
+
+        Args:
+            graph_type: the type of graph to create
+
+        Returns:
+            an empty graph
+        """
+
+        s = Node("s")
+        t = Node("t")
+        match graph_type:
+            case GraphFactory.GraphType.GRAPH_ADJ_LIST: g = GraphAdjacencyList(s, t)
+            case GraphFactory.GraphType.GRAPH_ADJ_MAT: g = GraphAdjacencyMatrix(s, t)
+
+        g.add_node(s)
+        g.add_node(t)
+        return g
 
