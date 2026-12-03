@@ -45,7 +45,9 @@ class GraphFactory:
         raise RuntimeError('GraphFactory is a static class')
 
     @staticmethod
-    def random_graph(n: int, p: float, max_weight: int = 1, graph_type: GraphType = GraphType.GRAPH_ADJ_LIST) -> Graph:
+    def random_graph(n: int, p: float,
+                     min_weight: int = 1, max_weight: int = 1,
+                     graph_type: GraphType = GraphType.GRAPH_ADJ_LIST) -> Graph:
         """Creates a random graph
 
         Creates a random graph with n nodes. Edges are randomly weighted
@@ -55,6 +57,7 @@ class GraphFactory:
         Args:
             n: number of nodes in the graph (at least 2, the source and sink)
             p: probability of an edge between two nodes
+            min_weight: the minimum weight of any random edge in the graph, inclusive
             max_weight: maximum weight of any random edge in the graph, inclusive
             graph_type: the type of graph to make
 
@@ -63,6 +66,9 @@ class GraphFactory:
         """
 
         if n < 2: raise ValueError('n must be at least 2')
+        if min_weight > max_weight: raise ValueError("min weight is less than max weight")
+        if min_weight < 1: raise ValueError("min weight must be at least 1")
+
         g = GraphFactory._make_graph(graph_type)
         nodes = [ Node(f"n{i}") for i in range(n - 2) ] # create the rest of the nodes
         for n_i in nodes: g.add_node(n_i)
@@ -78,7 +84,7 @@ class GraphFactory:
                     g.add_edge(
                         nodes[i],
                         nodes[j],
-                        GraphFactory.r.randint(1, max_weight)
+                        GraphFactory.r.randint(min_weight, max_weight)
                     )
 
         return g
@@ -158,21 +164,6 @@ class GraphFactory:
                 g.add_edge(n, _y, 1)
 
         return g
-
-
-    @staticmethod
-    def range_graph(n: int, min: int, max: int) -> Graph:
-        """
-
-        Args:
-            n: the number of nodes
-            min: the minimum for range
-            max: the maximum for range
-
-        Returns:
-            a graph with n nodes
-        """
-        raise NotImplementedError
 
     @staticmethod
     def set_seed(seed: int) -> None:
