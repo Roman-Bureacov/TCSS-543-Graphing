@@ -185,6 +185,24 @@ class Graph(ABC):
             string representation of the graph
         """
         raise NotImplementedError
+        
+    ##TODO
+    @abstractmethod
+    def incoming_to(self, u: Node) -> list[Node]:
+        """Return all nodes v with an original edge (v, u)."""
+        raise NotImplementedError
+
+    ##TODO
+    @abstractmethod
+    def get_flow(self, u: Node, v: Node) -> int:
+        """Return the current flow on the directed edge (u, v)."""
+        raise NotImplementedError
+
+    ##TODO
+    @abstractmethod
+    def set_flow(self, u: Node, v: Node, flow: int) -> None:
+        """Set the current flow on the directed edge (u, v)."""
+        raise NotImplementedError
 
 class ResidualGraph(Graph):
     """Creates a residual graph from an existing graph

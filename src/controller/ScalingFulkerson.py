@@ -1,11 +1,11 @@
 
 from collections import deque
-from model.graph import Graphh, Node, Edge
+from model.graph import Graph, Node
 
 
 class ScalingFulkerson:
 
-    def __init__(self, graph: Graphh):
+    def __init__(self, graph: Graph):
         self.graph = graph
 
     # ==============================
@@ -13,12 +13,14 @@ class ScalingFulkerson:
     # ==============================
 
     def find_max_capacity(self) -> int:
+
         max_capacity = 0
 
-        for u in self.graph.adj:
-            for edge in self.graph.adj[u]:
-                if edge.u == u:
-                    max_capacity = max(max_capacity, edge.capacity)
+        for u, v in self.graph.edges():
+            max_capacity = max(
+                max_capacity,
+                self.graph.weight(u, v)
+            )
 
         return max_capacity
 
@@ -28,48 +30,53 @@ class ScalingFulkerson:
 
     def find_augmenting_path(
         self, source: Node, sink: Node, delta: int
-    ) -> list[tuple[Edge, bool]] | None:
-
-        if source not in self.graph.adj or sink not in self.graph.adj:
-            return None
+    ) -> list[tuple[Node, Node, bool]] | None:
 
         if source == sink:
             return None
 
-        # BFS data structures
         queue = deque([source])
         visited = {source}
 
-        # parent[node] = (previous_node, edge, direction)
-        parent: dict[Node, tuple[Node, Edge, bool]] = {}
+        # parent[node] = (previous_node, direction)
+        parent: dict[Node, tuple[Node, bool]] = {}
 
         while queue:
 
-            # FIFO: remove the first node
             u = queue.popleft()
 
             if u == sink:
                 break
 
-            for edge in self.graph.adj[u]:
+            # ==============================
+            # Forward Residual Edges
+            # ==============================
 
-                if edge.u == u:
-                    # Forward residual edge
-                    v = edge.v
-                    residual = edge.capacity - edge.flow
-                    forward = True
+            for v in self.graph.adjacent_to(u):
 
-                else:
-                    # Backward residual edge
-                    v = edge.u
-                    residual = edge.flow
-                    forward = False
+                residual = (
+                    self.graph.weight(u, v)
+                    - self.graph.get_flow(u, v)
+                )
 
-                # Only traverse edges with enough residual capacity
                 if residual >= delta and v not in visited:
 
                     visited.add(v)
-                    parent[v] = (u, edge, forward)
+                    parent[v] = (u, True)
+                    queue.append(v)
+
+            # ==============================
+            # Backward Residual Edges
+            # ==============================
+
+            for v in self.graph.incoming_to(u):
+
+                residual = self.graph.get_flow(v, u)
+
+                if residual >= delta and v not in visited:
+
+                    visited.add(v)
+                    parent[v] = (u, False)
                     queue.append(v)
 
         # No augmenting path found
@@ -80,18 +87,24 @@ class ScalingFulkerson:
         # Reconstruct Augmenting Path
         # ==============================
 
-        path: list[tuple[Edge, bool]] = []
+        path: list[tuple[Node, Node, bool]] = []
+
         current = sink
 
         while current != source:
 
-            previous, edge, forward = parent[current]
+            previous, forward = parent[current]
 
-            path.append((edge, forward))
+            if forward:
+                # Original edge: previous -> current
+                path.append((previous, current, True))
+
+            else:
+                # Original edge: current -> previous
+                path.append((current, previous, False))
 
             current = previous
 
-        # Reverse path into source-to-sink order
         path.reverse()
 
         return path
@@ -101,28 +114,47 @@ class ScalingFulkerson:
     # ==============================
 
     def find_bottleneck(
-        self, path: list[tuple[Edge, bool]]
+        self, path: list[tuple[Node, Node, bool]]
     ) -> int:
 
-        return min(
-            edge.capacity - edge.flow if forward else edge.flow
-            for edge, forward in path
-        )
+        bottleneck = float("inf")
+
+        for u, v, forward in path:
+            flow = self.graph.get_flow(u, v)
+
+            if forward:
+                capacity = self.graph.weight(u, v)
+                residual = capacity - flow
+            else:
+                residual = flow
+
+            bottleneck = min(bottleneck, residual)
+
+        return int(bottleneck)
 
     # ==============================
     # Augment Flow
     # ==============================
 
     def augment_flow(
-        self, path: list[tuple[Edge, bool]], bottleneck: int
+        self,
+        path: list[tuple[Node, Node, bool]],
+        bottleneck: int
     ) -> None:
 
-        for edge, forward in path:
+        for u, v, forward in path:
+
+            current_flow = self.graph.get_flow(u, v)
 
             if forward:
-                edge.flow += bottleneck
+                self.graph.set_flow(
+                    u, v, current_flow + bottleneck
+                )
+
             else:
-                edge.flow -= bottleneck
+                self.graph.set_flow(
+                    u, v, current_flow - bottleneck
+                )
 
     # ==============================
     # Scaling Ford-Fulkerson
@@ -133,16 +165,16 @@ class ScalingFulkerson:
         if source == sink:
             return 0
 
-        if source not in self.graph.adj or sink not in self.graph.adj:
+        nodes = set(self.graph.nodes())
+
+        if source not in nodes or sink not in nodes:
             return 0
 
         # Reset all flows
-        for u in self.graph.adj:
-            for edge in self.graph.adj[u]:
-                if edge.u == u:
-                    edge.flow = 0
+        for u, v in self.graph.edges():
+            self.graph.set_flow(u, v, 0)
 
-        # Find the maximum edge capacity
+        # Find maximum capacity
         max_capacity = self.find_max_capacity()
 
         if max_capacity <= 0:
@@ -161,24 +193,19 @@ class ScalingFulkerson:
 
             while True:
 
-                # Find augmenting path using BFS
                 path = self.find_augmenting_path(
                     source, sink, delta
                 )
 
-                # No more eligible paths
                 if path is None:
                     break
 
-                # Find bottleneck
                 bottleneck = self.find_bottleneck(path)
 
-                # Augment flow
                 self.augment_flow(path, bottleneck)
 
                 total_flow += bottleneck
 
-            # Move to the next scaling phase
             delta //= 2
 
         return total_flow
