@@ -160,7 +160,10 @@ class ScalingFulkerson:
     # Scaling Ford-Fulkerson
     # ==============================
 
-    def max_flow(self, source: Node, sink: Node) -> int:
+    def max_flow(self) -> int:
+
+        source = self.graph.source
+        sink = self.graph.sink
 
         if source == sink:
             return 0
