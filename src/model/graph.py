@@ -288,7 +288,7 @@ class GraphAdjacencyList(Graph):
     def __init__(self, source: Node, sink: Node):
         super().__init__(source, sink)
         self.nodes: set[Node] = set() # nodes are held in a set
-        self.edges: dict[Node, set[Node]] = {} # nodes mapped to other nodes they point to
+        self._edges: dict[Node, set[Node]] = {} # nodes mapped to other nodes they point to
         self.weights: dict[tuple[Node, Node], int] = {} # a lookup dictionary for edges
 
         self.nodes.add(source)
@@ -296,7 +296,7 @@ class GraphAdjacencyList(Graph):
 
     @override
     def adjacent_to(self, u: Node) -> list[Node]:
-        return list(self.edges[u])
+        return list(self._edges[u])
 
     @override
     def weight(self, u: Node, v: Node) -> int:
@@ -305,35 +305,35 @@ class GraphAdjacencyList(Graph):
     @override
     def add_node(self, u: Node) -> None:
         self.nodes.add(u)
-        self.edges[u] = set()
+        self._edges[u] = set()
 
     @override
     def remove_node(self, u: Node) -> None:
         # remove all edges from nodes to this node
-        for v in self.edges.keys():
-            if u in self.edges[v]:
-                self.edges[v].remove(u)
+        for v in self._edges.keys():
+            if u in self._edges[v]:
+                self._edges[v].remove(u)
                 self.weights.pop((v, u))
         # remove this node from adjacency list
-        for v in self.edges[u]:
+        for v in self._edges[u]:
             self.weights.pop((u, v))
-        self.edges.pop(u)
+        self._edges.pop(u)
         # remove this node from nodes list
         self.nodes.remove(u)
 
     @override
     def add_edge(self, u: Node, v: Node, weight: int) -> None:
-        k = self.edges.keys()
+        k = self._edges.keys()
         if u not in k: raise ValueError(f"\"{u}\" is not a node in the graph")
         if v not in k: raise ValueError(f"\"{v}\" is not a node in the graph")
         e = (u, v)
-        self.edges[u].add(v)
+        self._edges[u].add(v)
         self.weights[e] = weight
 
     @override
     def remove_edge(self, u: Node, v: Node):
         e = (u, v)
-        self.edges[u].remove(v)
+        self._edges[u].remove(v)
         self.weights.pop(e)
 
     @override
@@ -343,7 +343,7 @@ class GraphAdjacencyList(Graph):
     @override
     def edges(self) -> list[tuple[Node, Node]]:
         r = []
-        for (u, edges) in self.edges.items():
+        for (u, edges) in self._edges.items():
             for v in edges:
                 r.append((u, v))
         return r
@@ -358,8 +358,8 @@ class GraphAdjacencyList(Graph):
 
         e = ""
         e_count = 0
-        for u in self.edges.keys():
-            for v in self.edges[u]:
+        for u in self._edges.keys():
+            for v in self._edges[u]:
                 e_count += 1
                 e += f"{str(u)} {str(v)} {self.weight(u, v)}\n"
 
