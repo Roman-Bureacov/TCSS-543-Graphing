@@ -1,41 +1,46 @@
 from model.GraphFactory import GraphFactory
+from model.graph import Graphh
 from collections import deque
-max_weight = 20
-num_vertices = 4
-G = GraphFactory.random_graph(num_vertices, .7, max_weight)
-print(G)
 
+
+def convert_graph(g) -> Graphh:
+    graph = Graphh()
+    for (u,v), capacity in g.weights.items():
+        graph.add_edge(u, v, capacity)
+    return graph
 
 # Build the residual graph res_graph // hard coded rn
 # implement to turn a graph into a residual graph
 # node -> list of edges, each edge has (neighbor, remaining capcacity, index of reverse edge)
-def build_res_graph():
-    res_graph = {
-        "s": [
-            ["v", 100, 0],
-            ["u", 100, 0]
-        ],
-        "v": [
-            ["s", 0, 0],
-            ["u", 100, 1],
-            ["t", 100, 0]
-        ],
-        "u": [
-            ["s", 0, 1],
-            ["v", 0, 1],
-            ["t", 100, 1]
-        ],
-        "t": [
-            ["v", 0, 2],
-            ["u", 0, 2],
-        ]
-    }
+def build_res_graph(graph: Graphh):
+    res_graph = {node: [] for node in graph.adj}
+
+    for u in graph.adj:
+        for edge in graph.adj[u]:
+            if edge.u != u:
+                continue
+            v = edge.v
+            if u == v:
+                continue
+
+            i = len(res_graph[u])
+            j = len(res_graph[v])
+
+            res_graph[u].append([v, edge.capacity, j])
+            res_graph[v].append([u, 0, i])
+            
     return res_graph
 
-def ford_fulkerson(source, sink):
+def ford_fulkerson(graph: Graphhi, source, sink):
+    if source is None or sink is None:
+        return None
+    if source == sink:
+        return None
+    if source not in graph.adj or sink not in graph.adj:
+        return None
     max_flow = 0
     path = {}
-    res_graph = build_res_graph()
+    res_graph = build_res_graph(graph)
 
     while BFS(res_graph, source, sink, path):
         # this is just a high number to start
@@ -81,4 +86,10 @@ def BFS(res_graph, source, sink, path):
 
     return False
 
-print(ford_fulkerson("s", "t"))
+if __name__ == "__main__":
+    max_weight = 20
+    num_vertices = 4
+    G = GraphFactory.random_graph(num_vertices, .7, max_weight)
+    print(G)
+    graph = convert_graph(G)
+    print(ford_fulkerson(graph, G.source, G.sink))
