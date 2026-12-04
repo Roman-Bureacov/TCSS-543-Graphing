@@ -189,7 +189,10 @@ class Graph(ABC):
     ##TODO
     @abstractmethod
     def incoming_to(self, u: Node) -> list[Node]:
-        """Return all nodes v with an original edge (v, u)."""
+        """Return all nodes v with an original edge (v, u).
+        adjacent_to only returns nodes with a forward edge (u, v).
+        this method is needed for the backward edges in the residual graph.
+        """
         raise NotImplementedError
 
     ##TODO

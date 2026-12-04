@@ -38,7 +38,6 @@ class ScalingFulkerson:
         queue = deque([source])
         visited = {source}
 
-        # parent[node] = (previous_node, direction)
         parent: dict[Node, tuple[Node, bool]] = {}
 
         while queue:
