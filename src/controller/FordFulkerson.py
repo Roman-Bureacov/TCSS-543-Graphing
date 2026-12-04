@@ -2,8 +2,8 @@ from model.GraphFactory import GraphFactory
 from collections import deque
 max_weight = 20
 num_vertices = 4
-# G = GraphFactory.random_graph(num_vertices, .7, max_weight)
-# print(G)
+G = GraphFactory.random_graph(num_vertices, .7, max_weight)
+print(G)
 
 
 # Build the residual graph res_graph // hard coded rn
