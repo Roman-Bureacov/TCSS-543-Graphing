@@ -93,21 +93,29 @@ class AdjacencyList(Graph):
         return set(self.list.keys())
 
     def __getitem__(self, subscript):
-        if type(subscript) != tuple:
+        if type(subscript) != tuple or len(subscript) != 2:
             raise IndexError(f"Invalid index {type(subscript)} {subscript}")
 
         fst, snd = subscript
+        if type(fst) != Node and fst is not Node:
+            raise IndexError(f"First tuple elment is not a Node! {type(fst)} {subscript}")
+        if type(snd) != Node and snd is not Node:
+            raise IndexError(f"Second tuple elment is not a Node! {type(snd)} {subscript}")
 
+
+        # graph[u, Node]
         if type(fst) is Node and snd is Node:
-            # Find going from [fst]
             return set(self.list[fst])
+
+        # graph[Node, v]
         elif fst is Node and type(snd) is Node:
-                # Find going to [snd]
             nodes = set()
             for node in self.nodes():
                 if snd in self.list[node]:
                     nodes.add(node)
             return nodes
+
+        # graph[u, v]
         elif type(fst) is Node and type(snd) is Node:
             if snd in self.list[fst]:
                 return self.list[fst][snd]
@@ -116,15 +124,25 @@ class AdjacencyList(Graph):
             raise IndexError(f"Invalid index {type(subscript)} {subscript}")
 
     def __setitem__(self, subscript, value):
-        if type(subscript) == tuple:
+        if type(subscript) == tuple and len(subscript) == 2:
             fst, snd = subscript
+            if type(fst) != Node:
+                raise IndexError(f"First tuple elment is not a Node! {type(fst)} {subscript}")
+            if type(snd) != Node:
+                raise IndexError(f"Second tuple elment is not a Node! {type(snd)} {subscript}")
+
             self.list[fst][snd] = value
         else:
             raise IndexError(f"Invalid index {type(subscript)} {subscript}")
 
     def __delitem__(self, subscript):
-        if type(subscript) == tuple:
+        if type(subscript) == tuple and len(subscript) == 2:
             fst, snd = subscript
+            if type(fst) != Node:
+                raise IndexError(f"First tuple elment is not a Node! {type(fst)} {subscript}")
+            if type(snd) != Node:
+                raise IndexError(f"Second tuple elment is not a Node! {type(snd)} {subscript}")
+
             del self.list[fst][snd]
         else:
             raise IndexError(f"Invalid index {type(subscript)} {subscript}")
@@ -167,32 +185,61 @@ class AdjacencyMatrix:
         return set(self.node_list)
 
     def __getitem__(self, subscript):
-        if type(subscript) != tuple:
+        if type(subscript) != tuple or len(subscript) != 2:
             raise IndexError(f"Invalid index {type(subscript)} {subscript}")
 
         fst, snd = subscript
+        if type(fst) != Node and fst is not Node:
+            raise IndexError(f"First tuple elment is not a Node! {type(fst)} {subscript}")
+        if type(snd) != Node and snd is not Node:
+            raise IndexError(f"Second tuple elment is not a Node! {type(snd)} {subscript}")
+
         row_len = len(self.node_list)
 
+        # graph[u, Node]
         if type(fst) is Node and snd is Node:
             row_idx = self.node_list.index(fst)
 
-            nodes = set(self.matrix[row_len * row_idx:][:row_len])
-            if None in nodes: nodes.remove(None)
+            sets = zip(self.node_list,
+                       self.matrix[row_len * row_idx:][:row_len],
+                       strict=True)
+
+            nodes = set()
+            for (node, edge) in sets:
+                if edge: nodes.add(node)
             return nodes
+
+        # graph[Node, v]
         elif fst is Node and type(snd) is Node:
             col_idx = self.node_list.index(snd)
 
-            nodes = set(self.matrix[slice(start = col_idx, stop = row_len**2, step = row_len)])
-            if None in nodes: nodes.remove(None)
+            sets = zip(self.node_list,
+                       self.matrix[slice(col_idx, row_len**2, row_len)],
+                       strict=True)
+
+            nodes = set()
+            for (node, edge) in sets:
+                if edge: nodes.add(node)
             return nodes
+
+        # graph[u, v]
         elif type(fst) is Node and type(snd) is Node:
-            return self.list[fst][snd]
+            row_idx = self.node_list.index(fst)
+            col_idx = self.node_list.index(snd)
+
+            return self.matrix[row_len * row_idx + col_idx]
+
+        # otherwise: error
         else:
             raise IndexError(f"Invalid index {type(subscript)} {subscript}")
 
     def __setitem__(self, subscript, value):
-        if type(subscript) == tuple:
+        if type(subscript) == tuple and len(subscript) == 2:
             fst, snd = subscript
+            if type(fst) != Node:
+                raise IndexError(f"First tuple elment is not a Node! {type(fst)} {subscript}")
+            if type(snd) != Node:
+                raise IndexError(f"Second tuple elment is not a Node! {type(snd)} {subscript}")
 
             row_len = len(self.node_list)
             row_idx = self.node_list.index(fst)
@@ -203,13 +250,12 @@ class AdjacencyMatrix:
             raise IndexError(f"Invalid index")
 
     def __delitem__(self, subscript):
-        if type(subscript) == tuple:
+        if type(subscript) == tuple and len(subscript) == 2:
             fst, snd = subscript
-
             if type(fst) != Node:
-                return IndexError(f"Invalid first index type {type(fst)}")
+                raise IndexError(f"First tuple elment is not a Node! {type(fst)} {subscript}")
             if type(snd) != Node:
-                return IndexError(f"Invalid second index type {type(snd)}")
+                raise IndexError(f"Second tuple elment is not a Node! {type(snd)} {subscript}")
 
             row_len = len(self.node_list)
             row_idx = self.node_list.index(fst)
@@ -338,7 +384,7 @@ def generate_mesh(n: int,
         y = i % w
         node_matrix[x][y] = Node(f'n{x}x{y}')
 
-    graph = graph_class([source] + [node for row in node_matrix for node in row] + [sink])
+    graph = graph_class([source] + [node for row in node_matrix for node in row if node] + [sink])
 
     # create a run across the top (L2R) then (down) on the right side
     run1 = []
