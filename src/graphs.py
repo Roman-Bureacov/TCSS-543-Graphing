@@ -19,444 +19,256 @@ from enum import Enum
 
 Node = str
 
-class Graph(ABC):
-    """An abstract class for a network flow graph
-
-    Network flow graphs are guaranteed to have no cycles.
-    They have one source node s, and one sink node t.
+class Edge:
     """
-
-    source: Node
-    sink: Node
-
-    def __init__(self, source: Node, sink: Node):
-        """Initialize the network flow graph
-
-        Args:
-            source: the flow source node
-            sink: the flow sink node
-        """
-        self.source = source
-        self.sink = sink
-
-    @abstractmethod
-    def adjacent_to(self, u: Node) -> list[Node]:
-        """Returns the adjacent nodes
-
-        Only returns nodes to which u can travel to.
-
-        Args:
-            u: the node to consider
-
-        Returns:
-            a list of nodes adjacent to u
-        """
-        raise NotImplementedError
-
-    @abstractmethod
-    def weight(self, u: Node, v: Node) -> int:
-        """Return the capacity of the edge (u,v)
-
-        Args:
-            u: a node
-            v: an adjacent node
-
-        Returns:
-            the capacity of the edge (u,v).
-
-        Throws:
-            ValueError: if the edge doesn't exist
-        """
-        raise NotImplementedError
-
-    @abstractmethod
-    def add_node(self, u: Node) -> None:
-        """Add a node to the graph
-
-        Args:
-            u: a node
-        """
-        raise NotImplementedError
-
-    @abstractmethod
-    def remove_node(self, u: Node) -> None:
-        """Remove a node from the graph
-
-        Args:
-            u: a node
-
-        Throws:
-            ValueError: if the node doesn't exist in the graph
-        """
-        raise NotImplementedError
-
-    @abstractmethod
-    def add_edge(self, u: Node, v: Node, weight: int) -> None:
-        """Add an edge to the graph
-
-        Args:
-            u: a node
-            v: a node
-            weight: the edge weight
-
-        Throws:
-            ValueError: if the nodes don't exist in the graph
-        """
-        raise NotImplementedError
-
-    @abstractmethod
-    def remove_edge(self, u: Node, v: Node) -> None:
-        """Remove an edge from the graph
-
-        Args:
-            u: a node
-            v: a node
-
-        Throws:
-            ValueError: if the edge doesn't exist in the graph
-        """
-        raise NotImplementedError
-
-    @abstractmethod
-    def nodes(self) -> list[Node]:
-        """Returns the list of nodes in this graph
-
-        Returns:
-            a list of nodes
-        """
-        raise NotImplementedError
-
-    @abstractmethod
-    def edges(self) -> list[tuple[Node, Node]]:
-        """Returns the list of edges in this graph
-
-        Returns:
-            a list of edges
-        """
-        raise NotImplementedError
-
-    @abstractmethod
-    def __str__(self) -> str:
-        """Return a string representation of the graph
-
-        Returns:
-            string representation of the graph
-        """
-        raise NotImplementedError
-
-    # ##TODO
-    # @abstractmethod
-    # def incoming_to(self, u: Node) -> list[Node]:
-    #     """Return all nodes v with an original edge (v, u).
-    #     adjacent_to only returns nodes with a forward edge (u, v).
-    #     this method is needed for the backward edges in the residual graph.
-    #     """
-    #     raise NotImplementedError
-
-    # ##TODO
-    # @abstractmethod
-    # def get_flow(self, u: Node, v: Node) -> int:
-    #     """Return the current flow on the directed edge (u, v)."""
-    #     raise NotImplementedError
-
-    # ##TODO
-    # @abstractmethod
-    # def set_flow(self, u: Node, v: Node, flow: int) -> None:
-    #     """Set the current flow on the directed edge (u, v)."""
-    #     raise NotImplementedError
-
-class ResidualGraph(Graph):
-    """Creates a residual graph from an existing graph
-
-    The residual graph is immutable, but the flow can be adjusted freely.
-
+    The data stored for a single edge in the graph.
     """
+    capacity: int
+    flow: int
 
-    def __init__(self, graph: Graph):
-        """Creates a residual graph from an existing graph
+    def __init__(self, capacity, flow = 0):
+        self.capacity = capacity
+        self.flow = flow
 
-        The residual graph does not permit permutating the edges or nodes.
+    def __str__(self):
+        return f"capacity: {self.capacity}, flow: {self.flow}"
 
-        Args:
-            graph: the existing graph to turn into a residual graph
+from typing import Protocol
+
+class Graph(Protocol):
+    def __init__(self, edges: dict[Node, dict[Node, Edge]]):
         """
-        super().__init__(graph.source, graph.sink)
-        self.graph = graph
-        self.residual_edges = {}
+        Turns a dictionary of [Nodes] to a dictionary of (outwardly) adjacent [Node]s
+        mapped to the [Edge] connecting them.
 
-        self._add_residual_edges()
-
-    def _add_residual_edges(self) -> None:
-        """Adds residual edges to the graph
+        Every graph must have a source, ["s"], and sink, ["t"], [Node].
         """
-        for e in self.graph.edges():
-            u, v = e
+        ...
 
-            self.residual_edges[(u, v)] = 0
-            self.residual_edges[(v, u)] = 0
-
-    def flow(self, u: Node, v: Node) -> tuple[int, int]:
-        """Returns the u-v flow in this residual graph.
-
-        Args:
-            u: a node
-            v: another node
-
-        Returns:
-            a tuple, where the first number is the u-v flow, and the second number is the v-u flow
+    def keys(self) -> set[Node]:
         """
-        return self.residual_edges[(u, v)], self.residual_edges[(v, u)]
-
-    def add_flow(self, u: Node, v: Node, flow: int) -> None:
-        """Add flow to an edge in the graph
-
-        Args:
-            u: a node
-            v: a node
-            flow: the positive-number flow to add
-
+        Returns the set of [Node]s.
         """
-        if flow > self.graph.weight(u, v):
-            raise ValueError("flow over capacity")
-        if flow < 0:
-            raise ValueError("flow must be positive")
+        ...
 
-        self.residual_edges[(u, v)] = max(flow - self.residual_edges[(v, u)] , 0)
-        self.residual_edges[(v, u)] = min(flow + self.residual_edges[(v, u)] , self.graph.weight(u, v))
-    @override
-    def adjacent_to(self, u: Node) -> list[Node]:
-        return self.graph.adjacent_to(u)
+    def __getitem__(self, subscript: Node | tuple[Node, Node]) -> set[Node] | Edge:
+        """
+        When passed a [Node], return a set of adjacent [Node]s.
+        When passed a 2-tuple of [Node]s, return the [Edge] between them, or [None] if there is no edge.
+        """
+        ...
 
-    @override
-    def weight(self, u: Node, v: Node) -> int:
-        raise RuntimeError("Cannot modify residual graph")
+    def __setitem__(self, subscript: tuple[Node, Node], value: Edge | None):
+        """
+        When passed a 2-tuple of [Node]s, set the [Edge] from the first [Node] to the second
+        """
+        ...
 
-    @override
-    def add_node(self, u: Node) -> None:
-        raise RuntimeError("Cannot modify residual graph")
+    def __delitem__(self, subscript: tuple[Node, Node]):
+        """
+        When passed a 2-tuple of [Node]s, delete the [Edge] from the first node to the second.
+        """
+        ...
 
-    @override
-    def remove_node(self, u: Node) -> None:
-        raise RuntimeError("Cannot modify residual graph")
-
-    @override
-    def add_edge(self, u: Node, v: Node, weight: int) -> None:
-        raise RuntimeError("Cannot modify residual graph")
-
-    @override
-    def remove_edge(self, u: Node, v: Node) -> None:
-        raise RuntimeError("Cannot modify residual graph")
-
-    @override
-    def nodes(self) -> list[Node]:
-        return self.graph.nodes()
-
-    @override
-    def edges(self) -> list[tuple[Node, Node]]:
-        return self.graph.edges()
-
-    @override
-    def __str__(self) -> str:
-        return self.graph.__str__()
-
+    def incoming_to(self, node: Node) -> set[Node]:
+        """
+        Returns a set of the [Node]s that have an edge to this [Node]
+        """
+        ...
 
 class AdjacencyList(Graph):
     """A graph represented by an adjacency list
     """
 
-    def __init__(self):
-        source = Node("s")
-        sink = Node("t")
-        super().__init__(source, sink)
-        self.list: dict[Node, dict[Node, int]] = {
-            source: dict(),
-            sink : dict()
-        }
+    def __init__(self, edges: dict[Node, dict[Node, Edge]]):
+        if type(edges) != dict:
+            return ValueError("Wrong type")
+        if Node("s") not in edges:
+            raise ValueError("Each graph must have a source")
+        if Node("t") not in edges:
+            raise ValueError("Each graph must have a source")
 
-    @override
-    def adjacent_to(self, u: Node) -> list[Node]:
-        return list(self.list[u].keys())
+        for (from_node, connections) in edges.items():
+            if type(edges[from_node]) != dict:
+                return ValueError("Wrong connection type")
 
-    @override
-    def weight(self, u: Node, v: Node) -> int:
-        return self.list[u][v]
+            for (to_node, edge) in edges[from_node].items():
+                if type(edge) != Edge:
+                    return ValueError("Wrong edge type")
 
-    @override
-    def add_node(self, u: Node) -> None:
-        self.list[u] = dict()
 
-    @override
-    def remove_node(self, u: Node) -> None:
-        del self.list[u]
-        for key in self.list.keys():
-            if u in self.list[key]:
-                del self.list[key][u]
 
-    @override
-    def add_edge(self, u: Node, v: Node, weight: int) -> None:
-        self.list[u][v] = weight
+        self.list = edges
 
-    @override
-    def remove_edge(self, u: Node, v: Node):
-        del self.list[u][v]
+    def keys(self):
+        return set(self.list.keys())
 
-    @override
-    def nodes(self) -> list[Node]:
-        return list(self.list.keys())
+    def __getitem__(self, subscript):
+        if type(subscript) == Node:
+            return set(self.list[subscript].keys())
+        elif type(subscript) == tuple:
+            fst, snd = subscript
+            if snd in self.list[fst]:
+                 return self.list[fst][snd]
+            else:
+                return None
+        else:
+            raise IndexError("Invalid index")
 
-    @override
-    def edges(self) -> list[tuple[Node, Node]]:
-        ret = []
+    def __setitem__(self, subscript, value):
+        if type(subscript) == tuple:
+            fst, snd = subscript
+            self.list[fst][snd] = value
+        else:
+            raise IndexError(f"Invalid index {type(subscript)} {subscript}")
 
-        for (start, connections) in self.list.items():
-            ret += [(start, end) for end in connections.keys()]
+    def __delitem__(self, subscript):
+        if type(subscript) == tuple:
+            fst, snd = subscript
+            del self.list[fst][snd]
+        else:
+            raise IndexError(f"Invalid index {type(subscript)} {subscript}")
 
-        return ret
+    def incoming_to(self, target_node):
+        nodes = set()
+        for node in self.keys():
+            if node in self.lists[target_node]:
+                nodes.add(node)
+        return nodes
 
-    @override
     def __str__(self) -> str:
         # make node string
-        node_str = ', '.join([str(u) for u in self.nodes()])
+        node_str = ', '.join([str(u) for u in self.keys()])
 
         edge_count = 0
         edges_str = ""
         for (start, connections) in self.list.items():
             for (end, weight) in connections.items():
                 edge_count += 1
-                edges_str += f"{start} {end} {weight}\n"
+                edges_str += f"{start}\t{end}\t{weight}\n"
 
         return \
 f"""
 Nodes: {node_str}
 {edge_count} Edges:
-(u, v, weight)
+(u,\tv,\tweight)
 {edges_str}
 """
 
-class AdjacencyMatrix(Graph):
-    def __init__(self, initial_capacity: int = 16):
+class AdjacencyMatrix:
+    def __init__(self, edges: dict[Node, dict[Node, Edge]]):
         """initializes a graph represented by an adjacency matrix
 
         Args:
-            source: the flow source node
-            sink: the flow sink node
-            initial_capacity: the initial number of nodes to support
+            edges: the initial number of nodes to support
 
         """
-        source = Node("s")
-        sink = Node("t")
-        super().__init__(source, sink)
-        # this will keep track of available indices
-        self._available_indices: list[int] = range(initial_capacity)
+        self.node_list: list[Node] = list(edges.keys()) # stores node-to-index mapping
+        self.matrix: list[Edge] = [None for _ in range(len(self.node_list)**2)]
 
-        # initialize the matrix to None (no edge)
-        self.matrix: list[list[int | None]] = [
-            [None for _ in range(initial_capacity)]
-            for _ in range(initial_capacity)
-        ] # mapping is: rows are u and columns are v
+        for from_node, connections in edges.items():
+            from_idx = self.node_list.index(from_node)
+            row_offset = from_idx * len(self.node_list)
 
-        # map nodes to an index
-        self.indices: dict[Node, int] = {}
-        self.nodes: set[Node] = set()
+            for to, edge in connections.items():
+                if to not in edges:
+                    raise ValueError("Node not represented in base edge dictionary")
+                to_idx = self.node_list.index(to)
 
-    @override
-    def adjacent_to(self, u: Node) -> list[Node]:
-        l = []
+                if type(edge) != Edge:
+                    raise ValueError("Tried to create an edge that isn't an [Edge]")
 
-        for n in range(len(self.matrix)):
-            if self.matrix[self.indices[u]][n] is not None:
-                l.append(n)
+                self.matrix[row_offset + to_idx] = edge
 
-        return l
+    def keys(self):
+        return set(self.node_list)
 
-    @override
-    def weight(self, u: Node, v: Node) -> int:
-        r = self.matrix[self.indices[u]][self.indices[v]]
-        if r is not None: return r
-        else: raise ValueError("unknown edge u and v")
+    def __getitem__(self, subscript):
+        if type(subscript) == Node:
+            node = subscript
 
-    @override
-    def add_node(self, u: Node) -> None:
-        if len(self._available_indices) > 0:
-            # there is a free index to take
-            i = self._available_indices.pop()
-        else: # make up an index and expand
-            i = len(self.matrix)
-            l = len(self.matrix)
-            new_matrix: list[list[int | None]] = [
-                [None for _ in range(l * 2)]
-                for i in range(l * 2)
-            ] # double the size, akin to an array list expanding
+            row_len = len(self.node_list)
+            row_idx = self.node_list.index(node)
 
-            # copy data over
-            for i in range(l):
-                for j in range(l):
-                    new_matrix[i][j] = self.matrix[i][j]
+            adj = set()
+            for idx, node in enumerate(self.matrix[row_len * row_idx:][:row_len]):
+                if node:
+                    adj.add(self.node_list[idx])
 
-            # make new indices
-            for i in range(l): self._available_indices.append(i + l)
+            return adj
+        elif type(subscript) == tuple:
+            fst, snd = subscript
 
-            self.matrix = new_matrix # finally, reassign matrix
+            row_len = len(self.node_list)
+            row_idx = self.node_list.index(fst)
+            col_idx = self.node_list.index(snd)
 
-        self.indices[u] = i
-        self.nodes.add(u)
+            return self.matrix[row_len * row_idx + col_idx]
+        else:
+            raise IndexError(f"Invalid index type {type(subscript)}")
 
-    @override
-    def remove_node(self, u: Node) -> None:
-        i = self.indices.pop(u)
-        self._available_indices.append(i)
-        self.nodes.remove(u)
+    def __setitem__(self, subscript, value):
+        if type(subscript) == tuple:
+            fst, snd = subscript
 
-    @override
-    def add_edge(self, u: Node, v: Node, weight: int) -> None:
-        self.matrix[self.indices[u]][self.indices[v]] = weight
+            row_len = len(self.node_list)
+            row_idx = self.node_list.index(fst)
+            col_idx = self.node_list.index(snd)
 
-    @override
-    def remove_edge(self, u: Node, v: Node) -> None:
-        self.matrix[self.indices[u]][self.indices[v]] = None
+            self.matrix[row_len * row_idx + col_idx] = value
+        else:
+            raise IndexError(f"Invalid index")
 
-    @override
-    def nodes(self) -> list[Node]:
-        return list(self.nodes)
+    def __delitem__(self, subscript):
+        if type(subscript) == tuple:
+            fst, snd = subscript
 
-    @override
-    def edges(self) -> list[tuple[Node, Node]]:
-        l = []
-        for u in self.indices.keys():
-            for v in self.indices.keys():
-                # index into the matrix, by getting the index of the nodes
-                if self.matrix[self.indices[u]][self.indices[v]] is not None:
-                    l.append((u, v))
+            if type(fst) != Node:
+                return IndexError(f"Invalid first index type {type(fst)}")
+            if type(snd) != Node:
+                return IndexError(f"Invalid second index type {type(snd)}")
 
-        return l
+            row_len = len(self.node_list)
+            row_idx = self.node_list.index(fst)
 
-    @override
+            col_idx = self.node_list.index(snd)
+
+            self.matrix[row_len * row_idx + col_idx] = None
+        else:
+            raise IndexError("Invalid index")
+
+    def incoming_to(self, target_node):
+        row_len = len(self.node_list)
+        col_idx = self.node_list.index(target_node)
+
+        nodes = set()
+        for node in self.matrix[slice(start = col_idx, stop = row_len**2, step = row_len)]:
+            if node:
+                nodes.add(node)
+        return nodes
+
     def __str__(self) -> str:
-
         # make node string
-        n = ""
-        for node in self.nodes:
-            n += f"{str(node)}, "
-        n = n.rstrip(", ")  # remove trailing ", "
+        node_text = ', '.join(self.node_list)
 
-        e = ""
-        e_count = 0
-        for u in self.indices.keys():
-            for v in self.indices.keys():
+        edge_text = ''
+        edge_count = 0
+        row_len = len(self.node_list)
+        for from_idx, from_node in enumerate(self.node_list):
+            for to_idx, to in enumerate(self.node_list):
+                edge = self.matrix[row_len * from_idx + to_idx]
                 # index into the matrix, by getting the index of the nodes
-                if self.matrix[self.indices[u]][self.indices[v]] is not None:
-                    e_count += 1
-                    e += f"{str(u)} {str(v)} {self.weight(u, v)}\n"
+                if edge is not None:
+                    edge_count += 1
+                    edge_text += f"{str(from_node)}\t{str(from_node)}\t{edge}\n"
 
-        s = \
+        return \
 f"""
-Nodes: {n}
-{e_count} Edges:
-(u, v, weight)
-{e}
+Nodes: {node_text}
+{edge_count} Edges:
+(u,\tv,\tweight)
+{edge_text}
 """
-
-        return s
 
 def generate_random(n: int, p: float,
                  min_weight: int = 1, max_weight: int = 1,
@@ -484,24 +296,19 @@ def generate_random(n: int, p: float,
     if min_weight > max_weight: raise ValueError("min weight must be less than max weight")
     if min_weight < 1: raise ValueError("min weight must be at least 1")
 
-    graph = graph_class()
-    nodes = [ Node(f"n{i}") for i in range(n - 2) ] # create the rest of the nodes
-    for node in nodes: graph.add_node(node)
+    edges = dict()
+    nodes = [Node("s")] + [ Node(f"n{i}") for i in range(n - 2) ] + [Node("t")]
 
-    nodes.insert(0, graph.source)
-    nodes.append(graph.sink)
+    for node in nodes:
+        edges[node] = dict()
 
     # the method: you can only create edges that go from low to high, but not high to low
     for i in range(n):
         for j in range(i + 1, n):
             if rand.random() <= p:
-                graph.add_edge(
-                    nodes[i],
-                    nodes[j],
-                    rand.randint(min_weight, max_weight)
-                )
+                edges[nodes[i]][nodes[j]] = Edge(rand.randint(min_weight, max_weight))
 
-    return graph
+    return graph_class(edges)
 
 def generate_mesh(n: int,
                min_weight: int = 1,
@@ -545,25 +352,35 @@ def generate_mesh(n: int,
         and not (0 < percent_sink_edges < 1)
     ): raise ValueError('percentages must be between 0 and 1')
 
-    g = graph_class()
-
     # find dimensions of a grid fitting n nodes
     w = math.ceil(math.sqrt(n * aspect)) # see: w * h = n, where w * 1/aspect = h
     h = math.ceil(w * 1/aspect)
 
     # create a grid to operate on
-    node_matrix: list[list[Node | None]] = [
+    node_matrix: list[list[Node]] = [
         [None for _ in range(w)]  # width
         for _ in range(h)  # height
     ]
 
     # create the nodes in the grid
     for i in range(n):
-        node = Node(f"n_{i}")
-        g.add_node(node)
+        node = Node(f'n_{i}')
         node_matrix[math.floor(i / w)][i % w] = node
         # this will pack the nodes such that eventually the last-filled row
         # leads with at most 1 Node and ends with at least 0 None entries
+
+    edges = dict()
+
+    source = Node('s');     sink = Node('t')
+    edges[source] = dict(); edges[sink] = dict()
+
+    for edge in [edge for row in node_matrix for edge in row]:
+        edges[edge] = dict()
+
+    if None in edges:
+        del edges[None]
+
+    graph = graph_class(edges)
 
     # create a run across the top (L2R) then (down) on the right side
     run1 = []
@@ -621,55 +438,27 @@ def generate_mesh(n: int,
     )
 
     for i in range(source_edge_count): # make edges from source to mesh
-        g.add_edge(g.source,
-            outer_nodes.pop(0),
-            rand.randint(min_weight, max_weight)
-        )
+        graph[source, outer_nodes.pop(0)] = Edge(rand.randint(min_weight, max_weight))
+
     for i in range(sink_edge_count): # make edges from mesh to sink
         node = outer_nodes.pop(-1)
-        g.add_edge( # mesh to sink
-            node,
-            g.sink,
-            rand.randint(min_weight, max_weight)
-        )
-        g.add_edge( # sink to mesh (for the DFS later on)
-            g.sink,
-            node,
-            rand.randint(min_weight, max_weight)
-        )
+        graph[node, sink] = Edge(rand.randint(min_weight, max_weight))
+        graph[sink, node] = Edge(rand.randint(min_weight, max_weight))
 
     for i in range(h - 1): # add forward edges along first column
         # guarantee that the next node exists to make forward edge
         if node_matrix[i + 1][0] is None: break
         weight = rand.randint(min_weight, max_weight)
-        # noinspection PyTypeChecker
-        g.add_edge(
-            node_matrix[i][0],
-            node_matrix[i+1][0],
-            weight
-        )
-        # noinspection PyTypeChecker
-        g.add_edge(
-            node_matrix[i + 1][0],
-            node_matrix[i][0],
-            weight
-        )
+
+        graph[node_matrix[i][0], node_matrix[i+1][0]] = Edge(weight)
+        graph[node_matrix[i + 1][0], node_matrix[i][0]] = Edge(weight)
     for j in range(w - 1): # add edges along first row
         # guarantee that the next node exists to make forward edge
         if node_matrix[0][j + 1] is None: break
         weight = rand.randint(min_weight, max_weight)
-        # noinspection PyTypeChecker
-        g.add_edge(
-            node_matrix[0][j],
-            node_matrix[0][j+1],
-            weight
-        )
-        # noinspection PyTypeChecker
-        g.add_edge(
-            node_matrix[0][j + 1],
-            node_matrix[0][j],
-            weight
-        )
+
+        graph[node_matrix[0][j], node_matrix[0][j+1]] = Edge(weight)
+        graph[node_matrix[0][j + 1], node_matrix[0][j]] = Edge(weight)
 
     # add edges laterally, left and up edges
     for i in range(1, h):
@@ -678,31 +467,15 @@ def generate_mesh(n: int,
             # edge up
             weight = rand.randint(min_weight, max_weight)
             # noinspection PyTypeChecker
-            g.add_edge(
-                node_matrix[i-1][j],
-                node_matrix[i][j],
-                weight
-            )
+            graph[node_matrix[i-1][j], node_matrix[i][j]] = Edge(weight)
             # noinspection PyTypeChecker
-            g.add_edge(
-                node_matrix[i][j],
-                node_matrix[i-1][j],
-                weight
-            )
+            graph[node_matrix[i][j], node_matrix[i-1][j]] = Edge(weight)
             # edge left
             weight = rand.randint(min_weight, max_weight)
             # noinspection PyTypeChecker
-            g.add_edge(
-                node_matrix[i][j-1],
-                node_matrix[i][j],
-                weight
-            )
+            graph[node_matrix[i][j-1], node_matrix[i][j]] = Edge(weight)
             # noinspection PyTypeChecker
-            g.add_edge(
-                node_matrix[i][j],
-                node_matrix[i][j-1],
-                weight
-            )
+            graph[node_matrix[i][j], node_matrix[i][j-1]] = Edge(weight)
 
     if triangulate:
         # add triangles to the mesh
@@ -712,52 +485,43 @@ def generate_mesh(n: int,
                 # add diagonal edge to triangulate
                 weight = rand.randint(min_weight, max_weight)
                 # noinspection PyTypeChecker
-                g.add_edge(
-                    node_matrix[r][c],
-                    node_matrix[r - 1][c - 1],
-                    weight
-                )
+                graph[node_matrix[r][c], node_matrix[r - 1][c - 1]] = Edge(weight)
                 # noinspection PyTypeChecker
-                g.add_edge(
-                    node_matrix[r - 1][c - 1],
-                    node_matrix[r][c],
-                    weight
-                )
+                graph[node_matrix[r - 1][c - 1], node_matrix[r][c]] = Edge(weight)
 
     # trim backward edges to remove cycles using depth-first-search
     # in both directions, from source and from sink
-    dfs_list = g.adjacent_to(g.source)
-    dfs_list_reverse = g.adjacent_to(g.sink)
+    dfs_list = graph[source]
+    dfs_list_reverse = graph[sink]
     for u in dfs_list_reverse:
-        g.remove_edge(g.sink, u)
-    visited = {g.source, g.sink} # don't add these when found
+        del graph[sink, u]
+    visited = {source, sink} # don't add these when found
     while len(dfs_list) + len(dfs_list_reverse) > 0:
         # remove backwards edges towards source
         for _ in range(len(dfs_list)):
-            u = dfs_list.pop(0)
+            u = dfs_list.pop()
             visited.add(u)
-            v_list = g.adjacent_to(u)
+            v_list = graph[u]
             for v in v_list:
                 if v in visited: continue # node has a forward edge, skip
-                g.remove_edge(v, u) # remove backward edge
+                del graph[v, u] # remove backward edge
                 if (v not in visited
                     and v not in dfs_list
                     and v not in dfs_list_reverse
-                ): dfs_list.append(v)
+                ): dfs_list.add(v)
         for _ in range(len(dfs_list_reverse)):
-            v = dfs_list_reverse.pop(0)
+            v = dfs_list_reverse.pop()
             visited.add(v)
-            u_list = g.adjacent_to(v)
+            u_list = graph[v]
             for u in u_list:
                 if u in visited: continue # node has a forward edge, skip
-                g.remove_edge(v, u) # remove backward edge
+                del graph[v, u] # remove backward edge
                 if (u not in visited
                     and u not in dfs_list_reverse
                     and u not in dfs_list
-                ): dfs_list_reverse.append(u)
-        print()
+                ): dfs_list_reverse.add(u)
 
-    return g
+    return graph
 
 def generate_bipartite(
         x: int, y: int,
@@ -783,22 +547,21 @@ def generate_bipartite(
     if max_edges < min_edges: raise ValueError('illegal condition: max edges < min edges')
     if min_edges < 0: raise ValueError('illegal condition: min edges < 0')
 
-    g = graph_class()
-
-    s = g.source
-    t = g.sink
-    set_x = {Node(f"n{i}") for i in range(x)}
-    set_y = {Node(f"n{x + i}") for i in range(y)}
+    s = Node("s")
+    t = Node("t")
+    edges = {s: dict(), t: dict()}
+    set_x = {Node(f"nx{i}") for i in range(x)}
+    set_y = {Node(f"ny{x + i}") for i in range(y)}
 
     # add to graph
-    for n in {s, t}:
-        g.add_node(n)
     for n in set_x:
-        g.add_node(n)
-        g.add_edge(s, n, 1)
+        if n not in edges:
+            edges[n] = dict()
+        edges[s][n] = Edge(1)
     for n in set_y:
-        g.add_node(n)
-        g.add_edge(n, t, 1)
+        if n not in edges:
+            edges[n] = dict()
+        edges[n][t] = Edge(1)
 
     # guarantee some matchings
     _set_y = list(set_y) # a duplicate list to manipulate
@@ -808,7 +571,7 @@ def generate_bipartite(
             if len(_set_y) == 0: break
             i = rand.randint(0, len(_set_y) - 1)
             _y = _set_y.pop(i)
-            g.add_edge(n, _y, 1)
+            edges[n][_y] = Edge(1)
 
     # make random extra matchings to make the solution less obvious
     _set_y = list(set_y)  # a duplicate list to manipulate
@@ -816,9 +579,9 @@ def generate_bipartite(
         for i in range(rand.randint(1, 3)): # 1-3 random edges out of x to y
             i = rand.randint(0, len(_set_y) - 1)
             _y = _set_y[i]
-            g.add_edge(n, _y, 1)
+            edges[n][_y] = Edge(1)
 
-    return g
+    return graph_class(edges)
 
 def import_graph(
         content: str,
@@ -835,30 +598,18 @@ def import_graph(
         FileNotFoundError: if the file could not be found
     """
 
-    graph = graph_class()
+    edges = dict()
 
-    for line in content.trim().split("\n"):
+    for line in content.strip().split("\n"):
         # node_u node_v weight
         # extract all node and edge information
         u, v, w = line.split()
-        k = nodes.keys()
+        k = edges.keys()
         if u not in k:
-            nodes[u] = Node(u)
+            edges[u] = dict()
         if v not in k:
-            nodes[v] = Node(v)
+            edges[v] = dict()
 
-        edges.add((nodes[u], nodes[v], int(w)))
+        edges[u][v] = Edge(int(w))
 
-        # Source and sink should be guaranteed
-        s = nodes.pop("s")
-        t = nodes.pop("t")
-        graph = AdjacencyList(s, t)
-        graph.add_node(s)
-        graph.add_node(t)
-        for n in nodes.values():
-            graph.add_node(n)
-
-        for u, v, w in edges:
-            graph.add_edge(u, v, w)
-
-        return graph
+    return graph_class(edges)
