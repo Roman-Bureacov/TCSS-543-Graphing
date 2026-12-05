@@ -1,10 +1,8 @@
-
 from collections import deque
-from model.graph import Graph, Node
-
+from graphs import Graph, Node
+import graphs
 
 class ScalingFulkerson:
-
     def __init__(self, graph: Graph):
         self.graph = graph
 
@@ -13,7 +11,6 @@ class ScalingFulkerson:
     # ==============================
 
     def find_max_capacity(self) -> int:
-
         max_capacity = 0
 
         for u, v in self.graph.edges():
@@ -31,7 +28,6 @@ class ScalingFulkerson:
     def find_augmenting_path(
         self, source: Node, sink: Node, delta: int
     ) -> list[tuple[Node, Node, bool]] | None:
-
         if source == sink:
             return None
 
@@ -115,7 +111,6 @@ class ScalingFulkerson:
     def find_bottleneck(
         self, path: list[tuple[Node, Node, bool]]
     ) -> int:
-
         bottleneck = float("inf")
 
         for u, v, forward in path:
@@ -140,9 +135,7 @@ class ScalingFulkerson:
         path: list[tuple[Node, Node, bool]],
         bottleneck: int
     ) -> None:
-
         for u, v, forward in path:
-
             current_flow = self.graph.get_flow(u, v)
 
             if forward:
@@ -160,7 +153,6 @@ class ScalingFulkerson:
     # ==============================
 
     def max_flow(self) -> int:
-
         source = self.graph.source
         sink = self.graph.sink
 
@@ -211,3 +203,102 @@ class ScalingFulkerson:
             delta //= 2
 
         return total_flow
+
+def main():
+
+    # Create nodes
+    source = Node("s")
+    sink = Node("t")
+    a = Node("A")
+    b = Node("B")
+
+    # Initialize concrete Graph implementation
+    graph: Graph = graphs.AdjacencyList()
+
+    # Add nodes
+    for node in [source, sink, a, b]:
+        if node not in graph.nodes():
+            graph.add_node(node)
+
+    # Add directed edges
+    graph.add_edge(source, a, 10)
+    graph.add_edge(source, b, 8)
+    graph.add_edge(a, b, 3)
+    graph.add_edge(a, sink, 7)
+    graph.add_edge(b, sink, 10)
+
+    # Run Scaling Ford-Fulkerson
+    algorithm = ScalingFulkerson(graph)
+
+    max_flow = algorithm.max_flow()
+
+    print(f"Maximum flow: {max_flow}")
+
+    # Print final flow on each original edge
+    for u, v in graph.edges():
+        flow = graph.get_flow(u, v)
+        capacity = graph.weight(u, v)
+
+        print(f"{u} -> {v}: {flow}/{capacity}")
+
+    # Verify maximum flow
+    expected_flow = 17
+
+    assert max_flow == expected_flow, (
+        f"Expected {expected_flow}, got {max_flow}"
+    )
+
+    # Verify edge capacity constraints
+    for u, v in graph.edges():
+        flow = graph.get_flow(u, v)
+        capacity = graph.weight(u, v)
+
+        assert 0 <= flow <= capacity, (
+            f"Invalid flow on edge {u} -> {v}"
+        )
+
+    # Verify flow conservation
+    for u in graph.nodes():
+
+        if u == source or u == sink:
+            continue
+
+        incoming_flow = sum(
+            graph.get_flow(v, u)
+            for v in graph.incoming_to(u)
+        )
+
+        outgoing_flow = sum(
+            graph.get_flow(u, v)
+            for v in graph.adjacent_to(u)
+        )
+
+        assert incoming_flow == outgoing_flow, (
+            f"Flow conservation violated at {u}"
+        )
+
+    # Verify source and sink net flow
+    source_flow = sum(
+        graph.get_flow(source, v)
+        for v in graph.adjacent_to(source)
+    ) - sum(
+        graph.get_flow(v, source)
+        for v in graph.incoming_to(source)
+    )
+
+    sink_flow = sum(
+        graph.get_flow(v, sink)
+        for v in graph.incoming_to(sink)
+    ) - sum(
+        graph.get_flow(sink, v)
+        for v in graph.adjacent_to(sink)
+    )
+
+    assert source_flow == max_flow
+    assert sink_flow == max_flow
+
+    print("\nAll tests passed!")
+
+
+if __name__ == "__main__":
+    main()
