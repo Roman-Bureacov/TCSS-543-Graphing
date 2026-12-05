@@ -97,7 +97,7 @@ def main():
     elif graph_generation == "import":
         file_content = None
         while not file_content:
-            file_name = (input("input file: "))
+            path = str(input("input file: "))
 
             with open(path, 'r') as file:
                 file_content = file.read()
