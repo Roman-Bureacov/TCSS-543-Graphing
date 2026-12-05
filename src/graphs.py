@@ -288,7 +288,7 @@ class AdjacencyList(Graph):
     @override
     def remove_node(self, u: Node) -> None:
         del self.list[u]
-        for key in self.list.key():
+        for key in self.list.keys():
             if u in self.list[key]:
                 del self.list[key][u]
 
@@ -347,7 +347,7 @@ class AdjacencyMatrix(Graph):
         sink = Node("t")
         super().__init__(source, sink)
         # this will keep track of available indices
-        self._available_indices: list[int] = [i for i in range(initial_capacity)]
+        self._available_indices: list[int] = range(initial_capacity)
 
         # initialize the matrix to None (no edge)
         self.matrix: list[list[int | None]] = [
@@ -461,7 +461,7 @@ Nodes: {n}
 def generate_random(n: int, p: float,
                  min_weight: int = 1, max_weight: int = 1,
                  rand = random.Random(),
-                 graph_class = AdjacencyList) -> Graph:
+                 graph_class: type[Graph] = AdjacencyList) -> Graph:
     """
     Creates a random graph
 
@@ -474,7 +474,7 @@ def generate_random(n: int, p: float,
         p: probability of an edge between two nodes
         min_weight: the minimum weight of any random edge in the graph, inclusive
         max_weight: maximum weight of any random edge in the graph, inclusive
-        graph_type: the type of graph to make
+        graph_class: the graph class to use
 
     Raises:
         ValueError
@@ -504,13 +504,14 @@ def generate_random(n: int, p: float,
     return graph
 
 def generate_mesh(n: int,
-               min_weight: int = 1, max_weight: int = 1,
+               min_weight: int = 1,
+               max_weight: int = 1,
                aspect: float = 1,
                percent_source_edges: float = 0.25,
                percent_sink_edges: float = 0.25,
                triangulate: bool = False,
                rand = random.Random(),
-               graph_class = AdjacencyList) -> Graph:
+               graph_class: type[Graph] = AdjacencyList) -> Graph:
     """Creates a mesh graph
 
     For further information on what a mesh graph is:
@@ -532,7 +533,7 @@ def generate_mesh(n: int,
         percent_sink_edges: the percent of edges the sink connects to on the outside of the mesh
         aspect: the aspect ratio of the lattice, width-to-height
         triangulate: if the mesh should be triangulated
-        graph_type: the type of graph to generate
+        graph_class: the graph class to use
 
     Returns:
         a mesh graph with n nodes in the mesh
@@ -762,7 +763,7 @@ def generate_bipartite(
         x: int, y: int,
         min_edges: int = 1, max_edges: int = 3,
         rand = random.Random(),
-        graph_class = AdjacencyList) -> Graph:
+        graph_class: type[Graph] = AdjacencyList) -> Graph:
     """Creates a bipartite graph
 
     Args:
@@ -770,7 +771,7 @@ def generate_bipartite(
         y: number of nodes in the right of the bipartite graph
         min_edges: minimum number of edges required per node in x to y
         max_edges: the maximum number of edges per node in x to y
-        graph_type: the type of graph to create
+        graph_class: the graph class to use
 
     Raises:
         ValueError: if x, y < 1, for there must be at least one matching
@@ -819,42 +820,34 @@ def generate_bipartite(
 
     return g
 
-def import_graph(content) -> Graph:
+def import_graph(
+        content: str,
+        graph_class: type[Graph] = AdjacencyList) -> Graph:
     """Creates a graph from an existing file
 
     The file name is read relative to the directory where src exists.
 
     Args:
-        file: file name
+        content: file content
+        graph_class: the graph class to use
 
     Raises:
         FileNotFoundError: if the file could not be found
     """
 
-    root = pathlib.Path(pathlib.Path(__file__).resolve().parent / ".." / ".." / "data").resolve()
-    path = pathlib.Path(root / file).resolve()
+    graph = graph_class()
 
-    try:
-        # data structures for later building the graph
-        nodes: dict[str, Node] = dict()
-        edges: set[tuple[Node, Node, int]] = set()
+    for line in content.trim().split("\n"):
+        # node_u node_v weight
+        # extract all node and edge information
+        u, v, w = line.split()
+        k = nodes.keys()
+        if u not in k:
+            nodes[u] = Node(u)
+        if v not in k:
+            nodes[v] = Node(v)
 
-        with open(path, "r") as f:
-            text = f.read()
-
-            for line in text.split("\n"):
-                # node_u node_v weight
-                # extract all node and edge information
-                split = line.split()
-                if len(split) == 0: break
-                u, v, w = line.split()
-                k = nodes.keys()
-                if u not in k:
-                    nodes[u] = Node(u)
-                if v not in k:
-                    nodes[v] = Node(v)
-
-                edges.add((nodes[u], nodes[v], int(w)))
+        edges.add((nodes[u], nodes[v], int(w)))
 
         # Source and sink should be guaranteed
         s = nodes.pop("s")
@@ -869,6 +862,3 @@ def import_graph(content) -> Graph:
             graph.add_edge(u, v, w)
 
         return graph
-
-    except FileNotFoundError:
-        raise FileNotFoundError("Either file does not exist or there is no `data` directory adjacent to `src`")
