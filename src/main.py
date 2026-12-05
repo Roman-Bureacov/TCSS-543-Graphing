@@ -49,15 +49,71 @@ def main():
         min_weight = int(input("minimum edge weight: "))
         max_weight = int(input("maximum edge weight: "))
 
-        graph = graphs.generate_random(n, p, min_weight, max_weight, graph_class = graph_class)
+        graph = graphs.generate_random(
+           n,
+           p,
+           min_weight,
+           max_weight,
+           graph_class = graph_class
+       )
 
-        # TODO: Other generation types
+    elif graph_generation == "mesh":
+        n = int(input("number of nodes: "))
+
+        min_weight = int(input("minimum edge weight: "))
+        max_weight = int(input("maximum edge weight: "))
+
+        aspect = float(input("aspect: "))
+
+        source_percent = float(input("percent source edges: "))
+        sink_percent = float(input("percent sink edges: "))
+        triangulate = bool(input("tringulate?:"))
+
+        graph = graphs.generate_mesh(
+            n = n,
+            min_weight = min_weight,
+            max_weight = max_weight,
+            aspect = aspect,
+            percent_source_edges = source_percent,
+            percent_sink_edges = sink_percent,
+            triangulate = triangulate,
+            graph_class = graph_class
+        )
+
+    elif graph_generation == "bipartite":
+        x = int(input("number of nodes on one side: "))
+        y = int(input("number of nodes on the other side: "))
+        min_edges = int(input("minimum edges: "))
+        max_edges = int(input("maximum edges: "))
+
+        graph = graphs.generate_bipartite(
+            x,
+            y,
+            min_edges,
+            max_edges,
+            graph_class = graph_class
+        )
+
+    elif graph_generation == "import":
+        file_content = None
+        while not file_content:
+            file_name = (input("input file: "))
+
+            with open(path, 'r') as file:
+                file_content = file.read()
+
+        graph = graphs.import_graph(
+            file_content,
+            graph_class = graph_class
+        )
+
     else:
         print(f"Graph generation method {graph_generation} is not implemented")
         raise NotImplementedError
 
     # TODO: Query and run flow algorithm
 
+    print()
     print(graph)
 
 
