@@ -1,4 +1,4 @@
-Types: mesh, bipartite, random, import
+Types: bipartite, random, import, mesh
 Select graph generation method: 
 Generation options:
 input file: 
@@ -7,7 +7,15 @@ Graph:
 Nodes: A, B1, B10, B2, B3, B4, B5, B6, B7, B8, B9, X, Y, s, t
 24 Edges:
 (u,	v,	weight)
+s	A	capacity: 65536, flow: 0
+B3	t	capacity: 1, flow: 0
 B4	t	capacity: 1, flow: 0
+B2	t	capacity: 1, flow: 0
+B5	t	capacity: 1, flow: 0
+B6	t	capacity: 1, flow: 0
+B10	t	capacity: 1, flow: 0
+B8	t	capacity: 1, flow: 0
+X	Y	capacity: 65536, flow: 0
 A	B1	capacity: 1, flow: 0
 A	B2	capacity: 1, flow: 0
 A	B3	capacity: 1, flow: 0
@@ -19,20 +27,13 @@ A	B8	capacity: 1, flow: 0
 A	B9	capacity: 1, flow: 0
 A	B10	capacity: 1, flow: 0
 A	X	capacity: 65536, flow: 0
-B6	t	capacity: 1, flow: 0
-B2	t	capacity: 1, flow: 0
-B7	t	capacity: 1, flow: 0
-X	Y	capacity: 65536, flow: 0
 Y	t	capacity: 65536, flow: 0
-B5	t	capacity: 1, flow: 0
 B1	t	capacity: 1, flow: 0
+B7	t	capacity: 1, flow: 0
 B9	t	capacity: 1, flow: 0
-B8	t	capacity: 1, flow: 0
-B10	t	capacity: 1, flow: 0
-s	A	capacity: 65536, flow: 0
-B3	t	capacity: 1, flow: 0
 
 
+running scaling fulkerson
 scaling fulkerson: 
 path_searches: 18
 successful_path_searches: 1
@@ -45,8 +46,9 @@ edge_creations: 0
 edge_deletions: 0
 
 max flow: 65536
-scaling fulkerson took 0.159464ms
+scaling fulkerson took 0.243209ms
 
+running ford fulkerson
 ford fulkerson: 
 path_searches: 0
 successful_path_searches: 0
@@ -59,8 +61,24 @@ edge_creations: 0
 edge_deletions: 0
 
 max flow: 65536
-ford fulkerson took 0.076366ms
+ford fulkerson took 0.25988ms
 
+running preflow-push
+preflow-push: 
+path_searches: 0
+successful_path_searches: 0
+edge_examinations: 85
+edge_lookups: 103
+node_edges_out_lookups: 15
+node_edges_in_lookups: 15
+edge_modifications: 18
+edge_creations: 0
+edge_deletions: 0
+
+max flow: 65536
+preflow-push took 0.336709ms
+
+running scaling fulkerson
 scaling fulkerson: 
 path_searches: 18
 successful_path_searches: 1
@@ -73,8 +91,9 @@ edge_creations: 0
 edge_deletions: 0
 
 max flow: 65536
-scaling fulkerson took 0.187307ms
+scaling fulkerson took 0.272149ms
 
+running ford fulkerson
 ford fulkerson: 
 path_searches: 0
 successful_path_searches: 0
@@ -87,11 +106,28 @@ edge_creations: 0
 edge_deletions: 0
 
 max flow: 65536
-ford fulkerson took 0.093598ms
+ford fulkerson took 0.26755ms
+
+running preflow-push
+preflow-push: 
+path_searches: 0
+successful_path_searches: 0
+edge_examinations: 85
+edge_lookups: 103
+node_edges_out_lookups: 15
+node_edges_in_lookups: 15
+edge_modifications: 18
+edge_creations: 0
+edge_deletions: 0
+
+max flow: 65536
+preflow-push took 0.319319ms
 
 
-scaling fulkerson with list :: 65536 flow in 0.159464ms
-ford fulkerson with list :: 65536 flow in 0.076366ms
-scaling fulkerson with matrix :: 65536 flow in 0.187307ms
-ford fulkerson with matrix :: 65536 flow in 0.093598ms
+scaling fulkerson with list :: 65536 flow in 0.243209ms
+ford fulkerson with list :: 65536 flow in 0.25988ms
+preflow-push with list :: 65536 flow in 0.336709ms
+scaling fulkerson with matrix :: 65536 flow in 0.272149ms
+ford fulkerson with matrix :: 65536 flow in 0.26755ms
+preflow-push with matrix :: 65536 flow in 0.319319ms
 

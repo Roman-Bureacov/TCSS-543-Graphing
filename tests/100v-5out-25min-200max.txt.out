@@ -1,4 +1,4 @@
-Types: import, random, bipartite, mesh
+Types: import, mesh, bipartite, random
 Select graph generation method: 
 Generation options:
 input file: 
@@ -7,163 +7,490 @@ Graph:
 Nodes: s, t, v1, v10, v100, v11, v12, v13, v14, v15, v16, v17, v18, v19, v2, v20, v21, v22, v23, v24, v25, v26, v27, v28, v29, v3, v30, v31, v32, v33, v34, v35, v36, v37, v38, v39, v4, v40, v41, v42, v43, v44, v45, v46, v47, v48, v49, v5, v50, v51, v52, v53, v54, v55, v56, v57, v58, v59, v6, v60, v61, v62, v63, v64, v65, v66, v67, v68, v69, v7, v70, v71, v72, v73, v74, v75, v76, v77, v78, v79, v8, v80, v81, v82, v83, v84, v85, v86, v87, v88, v89, v9, v90, v91, v92, v93, v94, v95, v96, v97, v98, v99
 510 Edges:
 (u,	v,	weight)
+v84	v33	capacity: 133, flow: 0
+v84	v66	capacity: 198, flow: 0
+v84	v61	capacity: 49, flow: 0
+v84	v45	capacity: 190, flow: 0
+v84	v60	capacity: 130, flow: 0
+v39	v74	capacity: 57, flow: 0
+v39	v23	capacity: 153, flow: 0
+v39	v16	capacity: 128, flow: 0
+v39	v75	capacity: 35, flow: 0
+v39	v47	capacity: 183, flow: 0
+v75	v93	capacity: 179, flow: 0
+v75	v8	capacity: 194, flow: 0
+v75	v31	capacity: 152, flow: 0
+v75	v65	capacity: 39, flow: 0
+v75	v48	capacity: 44, flow: 0
+v97	v52	capacity: 167, flow: 0
+v97	v63	capacity: 63, flow: 0
+v97	v99	capacity: 124, flow: 0
+v97	v12	capacity: 72, flow: 0
+v97	v38	capacity: 47, flow: 0
+v46	v26	capacity: 29, flow: 0
+v46	v11	capacity: 160, flow: 0
+v46	v1	capacity: 123, flow: 0
+v46	v35	capacity: 54, flow: 0
+v46	v52	capacity: 116, flow: 0
+v95	v90	capacity: 64, flow: 0
+v95	v26	capacity: 61, flow: 0
+v95	v59	capacity: 79, flow: 0
+v95	v93	capacity: 118, flow: 0
+v95	v34	capacity: 138, flow: 0
+v94	v89	capacity: 129, flow: 0
+v94	v33	capacity: 172, flow: 0
+v94	v99	capacity: 161, flow: 0
+v94	v16	capacity: 107, flow: 0
+v94	v39	capacity: 198, flow: 0
+v35	v69	capacity: 133, flow: 0
+v35	v78	capacity: 100, flow: 0
+v35	v83	capacity: 90, flow: 0
+v35	v55	capacity: 84, flow: 0
+v35	v77	capacity: 162, flow: 0
+v3	v68	capacity: 179, flow: 0
+v3	v41	capacity: 115, flow: 0
+v3	v56	capacity: 121, flow: 0
+v3	v81	capacity: 111, flow: 0
+v3	v14	capacity: 55, flow: 0
+v31	v52	capacity: 140, flow: 0
+v31	v81	capacity: 115, flow: 0
+v31	v84	capacity: 78, flow: 0
+v31	v2	capacity: 52, flow: 0
+v31	v40	capacity: 63, flow: 0
+v70	v34	capacity: 110, flow: 0
+v70	v54	capacity: 68, flow: 0
+v70	v5	capacity: 199, flow: 0
+v70	v86	capacity: 74, flow: 0
+v70	v38	capacity: 122, flow: 0
+v43	v40	capacity: 43, flow: 0
+v43	v70	capacity: 120, flow: 0
+v43	v95	capacity: 96, flow: 0
+v43	v66	capacity: 114, flow: 0
+v43	v18	capacity: 111, flow: 0
+v49	v78	capacity: 161, flow: 0
+v49	v55	capacity: 168, flow: 0
+v49	v57	capacity: 185, flow: 0
+v49	v25	capacity: 115, flow: 0
+v49	v72	capacity: 70, flow: 0
+v48	v40	capacity: 54, flow: 0
+v48	v12	capacity: 179, flow: 0
+v48	v33	capacity: 164, flow: 0
+v48	v97	capacity: 90, flow: 0
+v48	v62	capacity: 117, flow: 0
+v65	v97	capacity: 179, flow: 0
+v65	v23	capacity: 152, flow: 0
+v65	v76	capacity: 78, flow: 0
+v65	v24	capacity: 100, flow: 0
+v65	v9	capacity: 143, flow: 0
+v93	v15	capacity: 184, flow: 0
+v93	v82	capacity: 117, flow: 0
+v93	v40	capacity: 139, flow: 0
+v93	v23	capacity: 108, flow: 0
+v93	v3	capacity: 132, flow: 0
+v68	v20	capacity: 34, flow: 0
+v68	v78	capacity: 125, flow: 0
+v68	v79	capacity: 191, flow: 0
+v68	v55	capacity: 169, flow: 0
+v68	v84	capacity: 90, flow: 0
+v44	v40	capacity: 42, flow: 0
+v44	v88	capacity: 168, flow: 0
+v44	v25	capacity: 99, flow: 0
+v44	v11	capacity: 79, flow: 0
+v44	v47	capacity: 93, flow: 0
+v51	v49	capacity: 35, flow: 0
+v51	v56	capacity: 167, flow: 0
+v51	v14	capacity: 169, flow: 0
+v51	v71	capacity: 129, flow: 0
+v51	v77	capacity: 89, flow: 0
+v32	v71	capacity: 25, flow: 0
+v32	v43	capacity: 137, flow: 0
+v32	v7	capacity: 174, flow: 0
+v32	v100	capacity: 91, flow: 0
+v32	v20	capacity: 112, flow: 0
+v23	v33	capacity: 95, flow: 0
+v23	v87	capacity: 126, flow: 0
+v23	v72	capacity: 87, flow: 0
+v23	v25	capacity: 160, flow: 0
+v23	v32	capacity: 189, flow: 0
+v83	v69	capacity: 193, flow: 0
+v83	v72	capacity: 56, flow: 0
+v83	v46	capacity: 86, flow: 0
+v83	v26	capacity: 106, flow: 0
+v83	v28	capacity: 105, flow: 0
 v57	t	capacity: 75, flow: 0
 v57	v89	capacity: 191, flow: 0
 v57	v76	capacity: 96, flow: 0
 v57	v17	capacity: 162, flow: 0
 v57	v30	capacity: 145, flow: 0
 v57	v11	capacity: 199, flow: 0
+v45	v14	capacity: 40, flow: 0
+v45	v36	capacity: 39, flow: 0
+v45	v12	capacity: 162, flow: 0
+v45	v57	capacity: 53, flow: 0
+v45	v69	capacity: 90, flow: 0
+v66	v7	capacity: 197, flow: 0
+v66	v67	capacity: 152, flow: 0
+v66	v86	capacity: 154, flow: 0
+v66	v41	capacity: 101, flow: 0
+v66	v45	capacity: 46, flow: 0
+v69	v48	capacity: 86, flow: 0
+v69	v19	capacity: 105, flow: 0
+v69	v21	capacity: 163, flow: 0
+v69	v56	capacity: 112, flow: 0
+v69	v52	capacity: 89, flow: 0
+v87	v5	capacity: 190, flow: 0
+v87	v26	capacity: 64, flow: 0
+v87	v32	capacity: 63, flow: 0
+v87	v84	capacity: 119, flow: 0
+v87	v63	capacity: 59, flow: 0
+v64	v35	capacity: 118, flow: 0
+v64	v10	capacity: 47, flow: 0
+v64	v82	capacity: 78, flow: 0
+v64	v30	capacity: 169, flow: 0
+v64	v18	capacity: 78, flow: 0
+v30	v17	capacity: 34, flow: 0
+v30	v78	capacity: 167, flow: 0
+v30	v88	capacity: 168, flow: 0
+v30	v34	capacity: 187, flow: 0
+v30	v85	capacity: 114, flow: 0
+v13	v43	capacity: 98, flow: 0
+v13	v31	capacity: 45, flow: 0
+v13	v95	capacity: 122, flow: 0
+v13	v36	capacity: 200, flow: 0
+v13	v85	capacity: 95, flow: 0
+v80	v46	capacity: 78, flow: 0
+v80	v42	capacity: 169, flow: 0
+v80	v35	capacity: 157, flow: 0
+v80	v85	capacity: 64, flow: 0
+v80	v33	capacity: 152, flow: 0
+v24	v53	capacity: 125, flow: 0
+v24	v100	capacity: 200, flow: 0
+v24	v20	capacity: 107, flow: 0
+v24	v97	capacity: 153, flow: 0
+v24	v28	capacity: 184, flow: 0
+v55	v50	capacity: 133, flow: 0
+v55	v68	capacity: 59, flow: 0
+v55	v30	capacity: 40, flow: 0
+v55	v6	capacity: 175, flow: 0
+v55	v46	capacity: 75, flow: 0
+v11	v98	capacity: 147, flow: 0
+v11	v6	capacity: 52, flow: 0
+v11	v10	capacity: 83, flow: 0
+v11	v59	capacity: 180, flow: 0
+v11	v24	capacity: 64, flow: 0
+v99	v62	capacity: 137, flow: 0
+v99	v18	capacity: 178, flow: 0
+v99	v8	capacity: 187, flow: 0
+v99	v47	capacity: 183, flow: 0
+v99	v30	capacity: 194, flow: 0
+v92	v29	capacity: 154, flow: 0
+v92	v45	capacity: 165, flow: 0
+v92	v9	capacity: 70, flow: 0
+v92	v59	capacity: 101, flow: 0
+v92	v27	capacity: 94, flow: 0
+v82	v50	capacity: 177, flow: 0
+v82	v61	capacity: 124, flow: 0
+v82	v97	capacity: 132, flow: 0
+v82	v58	capacity: 142, flow: 0
+v82	v39	capacity: 170, flow: 0
+v88	v9	capacity: 50, flow: 0
+v88	v82	capacity: 146, flow: 0
+v88	v1	capacity: 184, flow: 0
+v88	v41	capacity: 68, flow: 0
+v88	v64	capacity: 149, flow: 0
+v86	v88	capacity: 155, flow: 0
+v86	v26	capacity: 155, flow: 0
+v86	v29	capacity: 31, flow: 0
+v86	v37	capacity: 136, flow: 0
+v86	v4	capacity: 61, flow: 0
+v60	v95	capacity: 56, flow: 0
+v60	v59	capacity: 195, flow: 0
+v60	v54	capacity: 162, flow: 0
+v60	v51	capacity: 116, flow: 0
+v60	v56	capacity: 66, flow: 0
+v56	v4	capacity: 150, flow: 0
+v56	v39	capacity: 130, flow: 0
+v56	v23	capacity: 112, flow: 0
+v56	v70	capacity: 184, flow: 0
+v56	v86	capacity: 55, flow: 0
+v58	v66	capacity: 188, flow: 0
+v58	v49	capacity: 160, flow: 0
+v58	v5	capacity: 106, flow: 0
+v58	v16	capacity: 160, flow: 0
+v58	v84	capacity: 51, flow: 0
+v4	v7	capacity: 116, flow: 0
+v4	v81	capacity: 57, flow: 0
+v4	v85	capacity: 195, flow: 0
+v4	v99	capacity: 76, flow: 0
+v4	v58	capacity: 30, flow: 0
+v50	v17	capacity: 148, flow: 0
+v50	v74	capacity: 96, flow: 0
+v50	v95	capacity: 195, flow: 0
+v50	v48	capacity: 103, flow: 0
+v50	v33	capacity: 83, flow: 0
+v15	v42	capacity: 66, flow: 0
+v15	v89	capacity: 145, flow: 0
+v15	v14	capacity: 38, flow: 0
+v15	v94	capacity: 172, flow: 0
+v15	v80	capacity: 72, flow: 0
 v6	v10	capacity: 112, flow: 0
 v6	v24	capacity: 184, flow: 0
 v6	v67	capacity: 63, flow: 0
 v6	v43	capacity: 103, flow: 0
 v6	v1	capacity: 126, flow: 0
-v72	v91	capacity: 77, flow: 0
-v72	v81	capacity: 173, flow: 0
-v72	v9	capacity: 88, flow: 0
-v72	v93	capacity: 81, flow: 0
-v72	v25	capacity: 183, flow: 0
-v42	v88	capacity: 183, flow: 0
-v42	v16	capacity: 158, flow: 0
-v42	v76	capacity: 195, flow: 0
-v42	v96	capacity: 187, flow: 0
-v42	v99	capacity: 39, flow: 0
+v22	v15	capacity: 76, flow: 0
+v22	v18	capacity: 25, flow: 0
+v22	v94	capacity: 37, flow: 0
+v22	v83	capacity: 73, flow: 0
+v22	v35	capacity: 105, flow: 0
+v79	v11	capacity: 174, flow: 0
+v79	v1	capacity: 66, flow: 0
+v79	v69	capacity: 37, flow: 0
+v79	v33	capacity: 60, flow: 0
+v79	v9	capacity: 65, flow: 0
+v52	v55	capacity: 197, flow: 0
+v52	v92	capacity: 148, flow: 0
+v52	v88	capacity: 77, flow: 0
+v52	v22	capacity: 156, flow: 0
+v52	v86	capacity: 70, flow: 0
+v100	t	capacity: 195, flow: 0
+v100	v20	capacity: 144, flow: 0
+v100	v6	capacity: 135, flow: 0
+v100	v80	capacity: 56, flow: 0
+v100	v89	capacity: 26, flow: 0
+v100	v45	capacity: 187, flow: 0
+v27	v92	capacity: 113, flow: 0
+v27	v43	capacity: 32, flow: 0
+v27	v24	capacity: 106, flow: 0
+v27	v36	capacity: 30, flow: 0
+v27	v60	capacity: 71, flow: 0
+v33	v63	capacity: 49, flow: 0
+v33	v60	capacity: 40, flow: 0
+v33	v66	capacity: 79, flow: 0
+v33	v11	capacity: 114, flow: 0
+v33	v36	capacity: 125, flow: 0
+v61	v99	capacity: 71, flow: 0
+v61	v57	capacity: 179, flow: 0
+v61	v35	capacity: 175, flow: 0
+v61	v19	capacity: 149, flow: 0
+v61	v63	capacity: 176, flow: 0
+v91	v6	capacity: 61, flow: 0
+v91	v35	capacity: 29, flow: 0
+v91	v72	capacity: 177, flow: 0
+v91	v90	capacity: 186, flow: 0
+v91	v16	capacity: 62, flow: 0
+v98	v24	capacity: 97, flow: 0
+v98	v77	capacity: 137, flow: 0
+v98	v91	capacity: 44, flow: 0
+v98	v39	capacity: 52, flow: 0
+v98	v2	capacity: 125, flow: 0
+v20	v7	capacity: 112, flow: 0
+v20	v47	capacity: 111, flow: 0
+v20	v18	capacity: 190, flow: 0
+v20	v55	capacity: 181, flow: 0
+v20	v90	capacity: 162, flow: 0
+v7	v92	capacity: 133, flow: 0
+v7	v36	capacity: 160, flow: 0
+v7	v31	capacity: 90, flow: 0
+v7	v46	capacity: 162, flow: 0
+v7	v35	capacity: 42, flow: 0
+v5	v3	capacity: 66, flow: 0
+v5	v43	capacity: 88, flow: 0
+v5	v69	capacity: 113, flow: 0
+v5	v36	capacity: 197, flow: 0
+v5	v83	capacity: 155, flow: 0
+v47	v18	capacity: 197, flow: 0
+v47	v32	capacity: 71, flow: 0
+v47	v61	capacity: 74, flow: 0
+v47	v100	capacity: 143, flow: 0
+v47	v49	capacity: 62, flow: 0
+v74	v35	capacity: 86, flow: 0
+v74	v1	capacity: 87, flow: 0
+v74	v22	capacity: 54, flow: 0
+v74	v40	capacity: 140, flow: 0
+v74	v41	capacity: 167, flow: 0
+v77	v29	capacity: 188, flow: 0
+v77	v99	capacity: 193, flow: 0
+v77	v87	capacity: 47, flow: 0
+v77	v90	capacity: 105, flow: 0
+v77	v14	capacity: 47, flow: 0
+v21	v84	capacity: 162, flow: 0
+v21	v12	capacity: 114, flow: 0
+v21	v22	capacity: 84, flow: 0
+v21	v41	capacity: 167, flow: 0
+v21	v71	capacity: 74, flow: 0
 v10	t	capacity: 156, flow: 0
 v10	v18	capacity: 37, flow: 0
 v10	v97	capacity: 170, flow: 0
 v10	v51	capacity: 122, flow: 0
 v10	v89	capacity: 40, flow: 0
 v10	v32	capacity: 49, flow: 0
-v54	v6	capacity: 114, flow: 0
-v54	v29	capacity: 83, flow: 0
-v54	v8	capacity: 164, flow: 0
-v54	v11	capacity: 30, flow: 0
-v54	v72	capacity: 98, flow: 0
-v85	v1	capacity: 106, flow: 0
-v85	v34	capacity: 82, flow: 0
-v85	v45	capacity: 146, flow: 0
-v85	v35	capacity: 166, flow: 0
-v85	v82	capacity: 60, flow: 0
-v27	v92	capacity: 113, flow: 0
-v27	v43	capacity: 32, flow: 0
-v27	v24	capacity: 106, flow: 0
-v27	v36	capacity: 30, flow: 0
-v27	v60	capacity: 71, flow: 0
-v97	v52	capacity: 167, flow: 0
-v97	v63	capacity: 63, flow: 0
-v97	v99	capacity: 124, flow: 0
-v97	v12	capacity: 72, flow: 0
-v97	v38	capacity: 47, flow: 0
-v8	v74	capacity: 190, flow: 0
-v8	v49	capacity: 92, flow: 0
-v8	v3	capacity: 138, flow: 0
-v8	v44	capacity: 63, flow: 0
-v8	v16	capacity: 160, flow: 0
-v9	v42	capacity: 91, flow: 0
-v9	v92	capacity: 91, flow: 0
-v9	v36	capacity: 70, flow: 0
-v9	v55	capacity: 187, flow: 0
-v9	v93	capacity: 79, flow: 0
-v13	v43	capacity: 98, flow: 0
-v13	v31	capacity: 45, flow: 0
-v13	v95	capacity: 122, flow: 0
-v13	v36	capacity: 200, flow: 0
-v13	v85	capacity: 95, flow: 0
-v3	v68	capacity: 179, flow: 0
-v3	v41	capacity: 115, flow: 0
-v3	v56	capacity: 121, flow: 0
-v3	v81	capacity: 111, flow: 0
-v3	v14	capacity: 55, flow: 0
-v19	v2	capacity: 162, flow: 0
-v19	v67	capacity: 130, flow: 0
-v19	v7	capacity: 93, flow: 0
-v19	v58	capacity: 174, flow: 0
-v19	v41	capacity: 135, flow: 0
-v31	v52	capacity: 140, flow: 0
-v31	v81	capacity: 115, flow: 0
-v31	v84	capacity: 78, flow: 0
-v31	v2	capacity: 52, flow: 0
-v31	v40	capacity: 63, flow: 0
-v24	v53	capacity: 125, flow: 0
-v24	v100	capacity: 200, flow: 0
-v24	v20	capacity: 107, flow: 0
-v24	v97	capacity: 153, flow: 0
-v24	v28	capacity: 184, flow: 0
+v36	v5	capacity: 127, flow: 0
+v36	v37	capacity: 196, flow: 0
+v36	v70	capacity: 161, flow: 0
+v36	v40	capacity: 150, flow: 0
+v36	v92	capacity: 47, flow: 0
+v62	v72	capacity: 28, flow: 0
+v62	v7	capacity: 127, flow: 0
+v62	v52	capacity: 33, flow: 0
+v62	v80	capacity: 34, flow: 0
+v62	v87	capacity: 38, flow: 0
 v78	v74	capacity: 105, flow: 0
 v78	v75	capacity: 124, flow: 0
 v78	v63	capacity: 186, flow: 0
 v78	v88	capacity: 122, flow: 0
 v78	v30	capacity: 178, flow: 0
-v45	v14	capacity: 40, flow: 0
-v45	v36	capacity: 39, flow: 0
-v45	v12	capacity: 162, flow: 0
-v45	v57	capacity: 53, flow: 0
-v45	v69	capacity: 90, flow: 0
-v23	v33	capacity: 95, flow: 0
-v23	v87	capacity: 126, flow: 0
-v23	v72	capacity: 87, flow: 0
-v23	v25	capacity: 160, flow: 0
-v23	v32	capacity: 189, flow: 0
-v49	v78	capacity: 161, flow: 0
-v49	v55	capacity: 168, flow: 0
-v49	v57	capacity: 185, flow: 0
-v49	v25	capacity: 115, flow: 0
-v49	v72	capacity: 70, flow: 0
+v29	v6	capacity: 61, flow: 0
+v29	v2	capacity: 48, flow: 0
+v29	v27	capacity: 85, flow: 0
+v29	v100	capacity: 35, flow: 0
+v29	v23	capacity: 75, flow: 0
+v37	v45	capacity: 135, flow: 0
+v37	v39	capacity: 122, flow: 0
+v37	v34	capacity: 138, flow: 0
+v37	v42	capacity: 142, flow: 0
+v37	v74	capacity: 194, flow: 0
+v81	v55	capacity: 47, flow: 0
+v81	v57	capacity: 195, flow: 0
+v81	v32	capacity: 115, flow: 0
+v81	v88	capacity: 70, flow: 0
+v81	v61	capacity: 63, flow: 0
+v54	v6	capacity: 114, flow: 0
+v54	v29	capacity: 83, flow: 0
+v54	v8	capacity: 164, flow: 0
+v54	v11	capacity: 30, flow: 0
+v54	v72	capacity: 98, flow: 0
+v40	v60	capacity: 168, flow: 0
+v40	v96	capacity: 79, flow: 0
+v40	v24	capacity: 139, flow: 0
+v40	v26	capacity: 172, flow: 0
+v40	v58	capacity: 137, flow: 0
+v28	v32	capacity: 95, flow: 0
+v28	v27	capacity: 193, flow: 0
+v28	v54	capacity: 25, flow: 0
+v28	v56	capacity: 44, flow: 0
+v28	v82	capacity: 32, flow: 0
+v8	v74	capacity: 190, flow: 0
+v8	v49	capacity: 92, flow: 0
+v8	v3	capacity: 138, flow: 0
+v8	v44	capacity: 63, flow: 0
+v8	v16	capacity: 160, flow: 0
+v42	v88	capacity: 183, flow: 0
+v42	v16	capacity: 158, flow: 0
+v42	v76	capacity: 195, flow: 0
+v42	v96	capacity: 187, flow: 0
+v42	v99	capacity: 39, flow: 0
+v26	v16	capacity: 197, flow: 0
+v26	v12	capacity: 56, flow: 0
+v26	v18	capacity: 118, flow: 0
+v26	v3	capacity: 189, flow: 0
+v26	v74	capacity: 97, flow: 0
+v34	v11	capacity: 44, flow: 0
+v34	v43	capacity: 188, flow: 0
+v34	v61	capacity: 90, flow: 0
+v34	v96	capacity: 119, flow: 0
+v34	v49	capacity: 70, flow: 0
 v71	v87	capacity: 124, flow: 0
 v71	v3	capacity: 94, flow: 0
 v71	v63	capacity: 185, flow: 0
 v71	v85	capacity: 110, flow: 0
 v71	v62	capacity: 137, flow: 0
-v93	v15	capacity: 184, flow: 0
-v93	v82	capacity: 117, flow: 0
-v93	v40	capacity: 139, flow: 0
-v93	v23	capacity: 108, flow: 0
-v93	v3	capacity: 132, flow: 0
-v94	v89	capacity: 129, flow: 0
-v94	v33	capacity: 172, flow: 0
-v94	v99	capacity: 161, flow: 0
-v94	v16	capacity: 107, flow: 0
-v94	v39	capacity: 198, flow: 0
-v56	v4	capacity: 150, flow: 0
-v56	v39	capacity: 130, flow: 0
-v56	v23	capacity: 112, flow: 0
-v56	v70	capacity: 184, flow: 0
-v56	v86	capacity: 55, flow: 0
-v64	v35	capacity: 118, flow: 0
-v64	v10	capacity: 47, flow: 0
-v64	v82	capacity: 78, flow: 0
-v64	v30	capacity: 169, flow: 0
-v64	v18	capacity: 78, flow: 0
-v58	v66	capacity: 188, flow: 0
-v58	v49	capacity: 160, flow: 0
-v58	v5	capacity: 106, flow: 0
-v58	v16	capacity: 160, flow: 0
-v58	v84	capacity: 51, flow: 0
-v70	v34	capacity: 110, flow: 0
-v70	v54	capacity: 68, flow: 0
-v70	v5	capacity: 199, flow: 0
-v70	v86	capacity: 74, flow: 0
-v70	v38	capacity: 122, flow: 0
-v39	v74	capacity: 57, flow: 0
-v39	v23	capacity: 153, flow: 0
-v39	v16	capacity: 128, flow: 0
-v39	v75	capacity: 35, flow: 0
-v39	v47	capacity: 183, flow: 0
-v52	v55	capacity: 197, flow: 0
-v52	v92	capacity: 148, flow: 0
-v52	v88	capacity: 77, flow: 0
-v52	v22	capacity: 156, flow: 0
-v52	v86	capacity: 70, flow: 0
-v75	v93	capacity: 179, flow: 0
-v75	v8	capacity: 194, flow: 0
-v75	v31	capacity: 152, flow: 0
-v75	v65	capacity: 39, flow: 0
-v75	v48	capacity: 44, flow: 0
-v95	v90	capacity: 64, flow: 0
-v95	v26	capacity: 61, flow: 0
-v95	v59	capacity: 79, flow: 0
-v95	v93	capacity: 118, flow: 0
-v95	v34	capacity: 138, flow: 0
+v18	v98	capacity: 149, flow: 0
+v18	v89	capacity: 72, flow: 0
+v18	v19	capacity: 182, flow: 0
+v18	v20	capacity: 95, flow: 0
+v18	v63	capacity: 139, flow: 0
+v9	v42	capacity: 91, flow: 0
+v9	v92	capacity: 91, flow: 0
+v9	v36	capacity: 70, flow: 0
+v9	v55	capacity: 187, flow: 0
+v9	v93	capacity: 79, flow: 0
+v90	v38	capacity: 157, flow: 0
+v90	v74	capacity: 84, flow: 0
+v90	v3	capacity: 82, flow: 0
+v90	v67	capacity: 77, flow: 0
+v90	v84	capacity: 142, flow: 0
+v41	v82	capacity: 91, flow: 0
+v41	v34	capacity: 139, flow: 0
+v41	v2	capacity: 163, flow: 0
+v41	v97	capacity: 40, flow: 0
+v41	v35	capacity: 133, flow: 0
+v16	v74	capacity: 80, flow: 0
+v16	v41	capacity: 48, flow: 0
+v16	v30	capacity: 91, flow: 0
+v16	v88	capacity: 153, flow: 0
+v16	v31	capacity: 87, flow: 0
+v19	v2	capacity: 162, flow: 0
+v19	v67	capacity: 130, flow: 0
+v19	v7	capacity: 93, flow: 0
+v19	v58	capacity: 174, flow: 0
+v19	v41	capacity: 135, flow: 0
+v59	v9	capacity: 42, flow: 0
+v59	v92	capacity: 25, flow: 0
+v59	v69	capacity: 117, flow: 0
+v59	v31	capacity: 180, flow: 0
+v59	v82	capacity: 109, flow: 0
+v89	v99	capacity: 177, flow: 0
+v89	v53	capacity: 134, flow: 0
+v89	v67	capacity: 164, flow: 0
+v89	v20	capacity: 61, flow: 0
+v89	v87	capacity: 60, flow: 0
+v12	v9	capacity: 42, flow: 0
+v12	v36	capacity: 36, flow: 0
+v12	v42	capacity: 107, flow: 0
+v12	v8	capacity: 156, flow: 0
+v12	v31	capacity: 186, flow: 0
+v72	v91	capacity: 77, flow: 0
+v72	v81	capacity: 173, flow: 0
+v72	v9	capacity: 88, flow: 0
+v72	v93	capacity: 81, flow: 0
+v72	v25	capacity: 183, flow: 0
+v25	v35	capacity: 59, flow: 0
+v25	v32	capacity: 96, flow: 0
+v25	v16	capacity: 58, flow: 0
+v25	v33	capacity: 134, flow: 0
+v25	v56	capacity: 128, flow: 0
+v76	v14	capacity: 127, flow: 0
+v76	v32	capacity: 94, flow: 0
+v76	v66	capacity: 146, flow: 0
+v76	v79	capacity: 64, flow: 0
+v76	v13	capacity: 95, flow: 0
+v85	v1	capacity: 106, flow: 0
+v85	v34	capacity: 82, flow: 0
+v85	v45	capacity: 146, flow: 0
+v85	v35	capacity: 166, flow: 0
+v85	v82	capacity: 60, flow: 0
+v2	v70	capacity: 165, flow: 0
+v2	v97	capacity: 193, flow: 0
+v2	v50	capacity: 59, flow: 0
+v2	v64	capacity: 26, flow: 0
+v2	v20	capacity: 186, flow: 0
+s	v10	capacity: 95, flow: 0
+s	v70	capacity: 179, flow: 0
+s	v18	capacity: 48, flow: 0
+s	v35	capacity: 113, flow: 0
+s	v42	capacity: 85, flow: 0
+v63	v2	capacity: 103, flow: 0
+v63	v34	capacity: 135, flow: 0
+v63	v51	capacity: 113, flow: 0
+v63	v77	capacity: 140, flow: 0
+v63	v64	capacity: 65, flow: 0
+v53	v79	capacity: 99, flow: 0
+v53	v22	capacity: 199, flow: 0
+v53	v62	capacity: 69, flow: 0
+v53	v44	capacity: 49, flow: 0
+v53	v25	capacity: 82, flow: 0
+v1	v11	capacity: 160, flow: 0
+v1	v90	capacity: 36, flow: 0
+v1	v72	capacity: 167, flow: 0
+v1	v91	capacity: 175, flow: 0
+v1	v63	capacity: 56, flow: 0
+v73	t	capacity: 66, flow: 0
+v73	v68	capacity: 26, flow: 0
+v73	v86	capacity: 112, flow: 0
+v73	v51	capacity: 114, flow: 0
+v73	v58	capacity: 56, flow: 0
+v73	v67	capacity: 125, flow: 0
 v14	v24	capacity: 146, flow: 0
 v14	v27	capacity: 38, flow: 0
 v14	v44	capacity: 168, flow: 0
@@ -174,365 +501,40 @@ v17	v83	capacity: 200, flow: 0
 v17	v42	capacity: 67, flow: 0
 v17	v96	capacity: 114, flow: 0
 v17	v62	capacity: 132, flow: 0
-v89	v99	capacity: 177, flow: 0
-v89	v53	capacity: 134, flow: 0
-v89	v67	capacity: 164, flow: 0
-v89	v20	capacity: 61, flow: 0
-v89	v87	capacity: 60, flow: 0
-v63	v2	capacity: 103, flow: 0
-v63	v34	capacity: 135, flow: 0
-v63	v51	capacity: 113, flow: 0
-v63	v77	capacity: 140, flow: 0
-v63	v64	capacity: 65, flow: 0
-v1	v11	capacity: 160, flow: 0
-v1	v90	capacity: 36, flow: 0
-v1	v72	capacity: 167, flow: 0
-v1	v91	capacity: 175, flow: 0
-v1	v63	capacity: 56, flow: 0
-v91	v6	capacity: 61, flow: 0
-v91	v35	capacity: 29, flow: 0
-v91	v72	capacity: 177, flow: 0
-v91	v90	capacity: 186, flow: 0
-v91	v16	capacity: 62, flow: 0
-v88	v9	capacity: 50, flow: 0
-v88	v82	capacity: 146, flow: 0
-v88	v1	capacity: 184, flow: 0
-v88	v41	capacity: 68, flow: 0
-v88	v64	capacity: 149, flow: 0
-v84	v33	capacity: 133, flow: 0
-v84	v66	capacity: 198, flow: 0
-v84	v61	capacity: 49, flow: 0
-v84	v45	capacity: 190, flow: 0
-v84	v60	capacity: 130, flow: 0
-v80	v46	capacity: 78, flow: 0
-v80	v42	capacity: 169, flow: 0
-v80	v35	capacity: 157, flow: 0
-v80	v85	capacity: 64, flow: 0
-v80	v33	capacity: 152, flow: 0
-s	v10	capacity: 95, flow: 0
-s	v70	capacity: 179, flow: 0
-s	v18	capacity: 48, flow: 0
-s	v35	capacity: 113, flow: 0
-s	v42	capacity: 85, flow: 0
-v81	v55	capacity: 47, flow: 0
-v81	v57	capacity: 195, flow: 0
-v81	v32	capacity: 115, flow: 0
-v81	v88	capacity: 70, flow: 0
-v81	v61	capacity: 63, flow: 0
-v73	t	capacity: 66, flow: 0
-v73	v68	capacity: 26, flow: 0
-v73	v86	capacity: 112, flow: 0
-v73	v51	capacity: 114, flow: 0
-v73	v58	capacity: 56, flow: 0
-v73	v67	capacity: 125, flow: 0
-v82	v50	capacity: 177, flow: 0
-v82	v61	capacity: 124, flow: 0
-v82	v97	capacity: 132, flow: 0
-v82	v58	capacity: 142, flow: 0
-v82	v39	capacity: 170, flow: 0
-v65	v97	capacity: 179, flow: 0
-v65	v23	capacity: 152, flow: 0
-v65	v76	capacity: 78, flow: 0
-v65	v24	capacity: 100, flow: 0
-v65	v9	capacity: 143, flow: 0
-v4	v7	capacity: 116, flow: 0
-v4	v81	capacity: 57, flow: 0
-v4	v85	capacity: 195, flow: 0
-v4	v99	capacity: 76, flow: 0
-v4	v58	capacity: 30, flow: 0
-v11	v98	capacity: 147, flow: 0
-v11	v6	capacity: 52, flow: 0
-v11	v10	capacity: 83, flow: 0
-v11	v59	capacity: 180, flow: 0
-v11	v24	capacity: 64, flow: 0
-v51	v49	capacity: 35, flow: 0
-v51	v56	capacity: 167, flow: 0
-v51	v14	capacity: 169, flow: 0
-v51	v71	capacity: 129, flow: 0
-v51	v77	capacity: 89, flow: 0
-v33	v63	capacity: 49, flow: 0
-v33	v60	capacity: 40, flow: 0
-v33	v66	capacity: 79, flow: 0
-v33	v11	capacity: 114, flow: 0
-v33	v36	capacity: 125, flow: 0
-v21	v84	capacity: 162, flow: 0
-v21	v12	capacity: 114, flow: 0
-v21	v22	capacity: 84, flow: 0
-v21	v41	capacity: 167, flow: 0
-v21	v71	capacity: 74, flow: 0
-v46	v26	capacity: 29, flow: 0
-v46	v11	capacity: 160, flow: 0
-v46	v1	capacity: 123, flow: 0
-v46	v35	capacity: 54, flow: 0
-v46	v52	capacity: 116, flow: 0
-v50	v17	capacity: 148, flow: 0
-v50	v74	capacity: 96, flow: 0
-v50	v95	capacity: 195, flow: 0
-v50	v48	capacity: 103, flow: 0
-v50	v33	capacity: 83, flow: 0
-v28	v32	capacity: 95, flow: 0
-v28	v27	capacity: 193, flow: 0
-v28	v54	capacity: 25, flow: 0
-v28	v56	capacity: 44, flow: 0
-v28	v82	capacity: 32, flow: 0
-v53	v79	capacity: 99, flow: 0
-v53	v22	capacity: 199, flow: 0
-v53	v62	capacity: 69, flow: 0
-v53	v44	capacity: 49, flow: 0
-v53	v25	capacity: 82, flow: 0
-v32	v71	capacity: 25, flow: 0
-v32	v43	capacity: 137, flow: 0
-v32	v7	capacity: 174, flow: 0
-v32	v100	capacity: 91, flow: 0
-v32	v20	capacity: 112, flow: 0
-v40	v60	capacity: 168, flow: 0
-v40	v96	capacity: 79, flow: 0
-v40	v24	capacity: 139, flow: 0
-v40	v26	capacity: 172, flow: 0
-v40	v58	capacity: 137, flow: 0
-v41	v82	capacity: 91, flow: 0
-v41	v34	capacity: 139, flow: 0
-v41	v2	capacity: 163, flow: 0
-v41	v97	capacity: 40, flow: 0
-v41	v35	capacity: 133, flow: 0
-v12	v9	capacity: 42, flow: 0
-v12	v36	capacity: 36, flow: 0
-v12	v42	capacity: 107, flow: 0
-v12	v8	capacity: 156, flow: 0
-v12	v31	capacity: 186, flow: 0
-v62	v72	capacity: 28, flow: 0
-v62	v7	capacity: 127, flow: 0
-v62	v52	capacity: 33, flow: 0
-v62	v80	capacity: 34, flow: 0
-v62	v87	capacity: 38, flow: 0
-v55	v50	capacity: 133, flow: 0
-v55	v68	capacity: 59, flow: 0
-v55	v30	capacity: 40, flow: 0
-v55	v6	capacity: 175, flow: 0
-v55	v46	capacity: 75, flow: 0
-v25	v35	capacity: 59, flow: 0
-v25	v32	capacity: 96, flow: 0
-v25	v16	capacity: 58, flow: 0
-v25	v33	capacity: 134, flow: 0
-v25	v56	capacity: 128, flow: 0
-v16	v74	capacity: 80, flow: 0
-v16	v41	capacity: 48, flow: 0
-v16	v30	capacity: 91, flow: 0
-v16	v88	capacity: 153, flow: 0
-v16	v31	capacity: 87, flow: 0
-v29	v6	capacity: 61, flow: 0
-v29	v2	capacity: 48, flow: 0
-v29	v27	capacity: 85, flow: 0
-v29	v100	capacity: 35, flow: 0
-v29	v23	capacity: 75, flow: 0
-v83	v69	capacity: 193, flow: 0
-v83	v72	capacity: 56, flow: 0
-v83	v46	capacity: 86, flow: 0
-v83	v26	capacity: 106, flow: 0
-v83	v28	capacity: 105, flow: 0
-v59	v9	capacity: 42, flow: 0
-v59	v92	capacity: 25, flow: 0
-v59	v69	capacity: 117, flow: 0
-v59	v31	capacity: 180, flow: 0
-v59	v82	capacity: 109, flow: 0
-v90	v38	capacity: 157, flow: 0
-v90	v74	capacity: 84, flow: 0
-v90	v3	capacity: 82, flow: 0
-v90	v67	capacity: 77, flow: 0
-v90	v84	capacity: 142, flow: 0
-v37	v45	capacity: 135, flow: 0
-v37	v39	capacity: 122, flow: 0
-v37	v34	capacity: 138, flow: 0
-v37	v42	capacity: 142, flow: 0
-v37	v74	capacity: 194, flow: 0
-v5	v3	capacity: 66, flow: 0
-v5	v43	capacity: 88, flow: 0
-v5	v69	capacity: 113, flow: 0
-v5	v36	capacity: 197, flow: 0
-v5	v83	capacity: 155, flow: 0
-v86	v88	capacity: 155, flow: 0
-v86	v26	capacity: 155, flow: 0
-v86	v29	capacity: 31, flow: 0
-v86	v37	capacity: 136, flow: 0
-v86	v4	capacity: 61, flow: 0
-v44	v40	capacity: 42, flow: 0
-v44	v88	capacity: 168, flow: 0
-v44	v25	capacity: 99, flow: 0
-v44	v11	capacity: 79, flow: 0
-v44	v47	capacity: 93, flow: 0
-v20	v7	capacity: 112, flow: 0
-v20	v47	capacity: 111, flow: 0
-v20	v18	capacity: 190, flow: 0
-v20	v55	capacity: 181, flow: 0
-v20	v90	capacity: 162, flow: 0
-v15	v42	capacity: 66, flow: 0
-v15	v89	capacity: 145, flow: 0
-v15	v14	capacity: 38, flow: 0
-v15	v94	capacity: 172, flow: 0
-v15	v80	capacity: 72, flow: 0
-v36	v5	capacity: 127, flow: 0
-v36	v37	capacity: 196, flow: 0
-v36	v70	capacity: 161, flow: 0
-v36	v40	capacity: 150, flow: 0
-v36	v92	capacity: 47, flow: 0
-v43	v40	capacity: 43, flow: 0
-v43	v70	capacity: 120, flow: 0
-v43	v95	capacity: 96, flow: 0
-v43	v66	capacity: 114, flow: 0
-v43	v18	capacity: 111, flow: 0
-v35	v69	capacity: 133, flow: 0
-v35	v78	capacity: 100, flow: 0
-v35	v83	capacity: 90, flow: 0
-v35	v55	capacity: 84, flow: 0
-v35	v77	capacity: 162, flow: 0
-v74	v35	capacity: 86, flow: 0
-v74	v1	capacity: 87, flow: 0
-v74	v22	capacity: 54, flow: 0
-v74	v40	capacity: 140, flow: 0
-v74	v41	capacity: 167, flow: 0
-v79	v11	capacity: 174, flow: 0
-v79	v1	capacity: 66, flow: 0
-v79	v69	capacity: 37, flow: 0
-v79	v33	capacity: 60, flow: 0
-v79	v9	capacity: 65, flow: 0
-v66	v7	capacity: 197, flow: 0
-v66	v67	capacity: 152, flow: 0
-v66	v86	capacity: 154, flow: 0
-v66	v41	capacity: 101, flow: 0
-v66	v45	capacity: 46, flow: 0
-v76	v14	capacity: 127, flow: 0
-v76	v32	capacity: 94, flow: 0
-v76	v66	capacity: 146, flow: 0
-v76	v79	capacity: 64, flow: 0
-v76	v13	capacity: 95, flow: 0
-v100	t	capacity: 195, flow: 0
-v100	v20	capacity: 144, flow: 0
-v100	v6	capacity: 135, flow: 0
-v100	v80	capacity: 56, flow: 0
-v100	v89	capacity: 26, flow: 0
-v100	v45	capacity: 187, flow: 0
-v68	v20	capacity: 34, flow: 0
-v68	v78	capacity: 125, flow: 0
-v68	v79	capacity: 191, flow: 0
-v68	v55	capacity: 169, flow: 0
-v68	v84	capacity: 90, flow: 0
-v30	v17	capacity: 34, flow: 0
-v30	v78	capacity: 167, flow: 0
-v30	v88	capacity: 168, flow: 0
-v30	v34	capacity: 187, flow: 0
-v30	v85	capacity: 114, flow: 0
-v48	v40	capacity: 54, flow: 0
-v48	v12	capacity: 179, flow: 0
-v48	v33	capacity: 164, flow: 0
-v48	v97	capacity: 90, flow: 0
-v48	v62	capacity: 117, flow: 0
-v2	v70	capacity: 165, flow: 0
-v2	v97	capacity: 193, flow: 0
-v2	v50	capacity: 59, flow: 0
-v2	v64	capacity: 26, flow: 0
-v2	v20	capacity: 186, flow: 0
-v99	v62	capacity: 137, flow: 0
-v99	v18	capacity: 178, flow: 0
-v99	v8	capacity: 187, flow: 0
-v99	v47	capacity: 183, flow: 0
-v99	v30	capacity: 194, flow: 0
-v18	v98	capacity: 149, flow: 0
-v18	v89	capacity: 72, flow: 0
-v18	v19	capacity: 182, flow: 0
-v18	v20	capacity: 95, flow: 0
-v18	v63	capacity: 139, flow: 0
-v92	v29	capacity: 154, flow: 0
-v92	v45	capacity: 165, flow: 0
-v92	v9	capacity: 70, flow: 0
-v92	v59	capacity: 101, flow: 0
-v92	v27	capacity: 94, flow: 0
-v96	v45	capacity: 110, flow: 0
-v96	v58	capacity: 152, flow: 0
-v96	v50	capacity: 133, flow: 0
-v96	v80	capacity: 70, flow: 0
-v96	v90	capacity: 94, flow: 0
-v22	v15	capacity: 76, flow: 0
-v22	v18	capacity: 25, flow: 0
-v22	v94	capacity: 37, flow: 0
-v22	v83	capacity: 73, flow: 0
-v22	v35	capacity: 105, flow: 0
 v67	t	capacity: 91, flow: 0
 v67	v52	capacity: 100, flow: 0
 v67	v28	capacity: 45, flow: 0
 v67	v72	capacity: 178, flow: 0
 v67	v70	capacity: 115, flow: 0
 v67	v16	capacity: 126, flow: 0
-v77	v29	capacity: 188, flow: 0
-v77	v99	capacity: 193, flow: 0
-v77	v87	capacity: 47, flow: 0
-v77	v90	capacity: 105, flow: 0
-v77	v14	capacity: 47, flow: 0
-v34	v11	capacity: 44, flow: 0
-v34	v43	capacity: 188, flow: 0
-v34	v61	capacity: 90, flow: 0
-v34	v96	capacity: 119, flow: 0
-v34	v49	capacity: 70, flow: 0
-v60	v95	capacity: 56, flow: 0
-v60	v59	capacity: 195, flow: 0
-v60	v54	capacity: 162, flow: 0
-v60	v51	capacity: 116, flow: 0
-v60	v56	capacity: 66, flow: 0
-v26	v16	capacity: 197, flow: 0
-v26	v12	capacity: 56, flow: 0
-v26	v18	capacity: 118, flow: 0
-v26	v3	capacity: 189, flow: 0
-v26	v74	capacity: 97, flow: 0
-v61	v99	capacity: 71, flow: 0
-v61	v57	capacity: 179, flow: 0
-v61	v35	capacity: 175, flow: 0
-v61	v19	capacity: 149, flow: 0
-v61	v63	capacity: 176, flow: 0
-v98	v24	capacity: 97, flow: 0
-v98	v77	capacity: 137, flow: 0
-v98	v91	capacity: 44, flow: 0
-v98	v39	capacity: 52, flow: 0
-v98	v2	capacity: 125, flow: 0
-v69	v48	capacity: 86, flow: 0
-v69	v19	capacity: 105, flow: 0
-v69	v21	capacity: 163, flow: 0
-v69	v56	capacity: 112, flow: 0
-v69	v52	capacity: 89, flow: 0
-v7	v92	capacity: 133, flow: 0
-v7	v36	capacity: 160, flow: 0
-v7	v31	capacity: 90, flow: 0
-v7	v46	capacity: 162, flow: 0
-v7	v35	capacity: 42, flow: 0
 v38	v9	capacity: 35, flow: 0
 v38	v6	capacity: 86, flow: 0
 v38	v35	capacity: 163, flow: 0
 v38	v15	capacity: 165, flow: 0
 v38	v39	capacity: 64, flow: 0
-v87	v5	capacity: 190, flow: 0
-v87	v26	capacity: 64, flow: 0
-v87	v32	capacity: 63, flow: 0
-v87	v84	capacity: 119, flow: 0
-v87	v63	capacity: 59, flow: 0
-v47	v18	capacity: 197, flow: 0
-v47	v32	capacity: 71, flow: 0
-v47	v61	capacity: 74, flow: 0
-v47	v100	capacity: 143, flow: 0
-v47	v49	capacity: 62, flow: 0
+v96	v45	capacity: 110, flow: 0
+v96	v58	capacity: 152, flow: 0
+v96	v50	capacity: 133, flow: 0
+v96	v80	capacity: 70, flow: 0
+v96	v90	capacity: 94, flow: 0
 
 
+running scaling fulkerson
 scaling fulkerson: 
 path_searches: 22
 successful_path_searches: 14
-edge_examinations: 12147
-edge_lookups: 13383
-node_edges_out_lookups: 1315
-node_edges_in_lookups: 1213
+edge_examinations: 12556
+edge_lookups: 13807
+node_edges_out_lookups: 1344
+node_edges_in_lookups: 1242
 edge_modifications: 0
 edge_creations: 0
 edge_deletions: 0
 
 max flow: 517
-scaling fulkerson took 36.98276ms
+scaling fulkerson took 59.19748ms
 
+running ford fulkerson
 ford fulkerson: 
 path_searches: 0
 successful_path_searches: 0
@@ -545,22 +547,39 @@ edge_creations: 0
 edge_deletions: 0
 
 max flow: 517
-ford fulkerson took 39.82718ms
+ford fulkerson took 4.016878ms
 
+running preflow-push
+preflow-push: 
+path_searches: 0
+successful_path_searches: 0
+edge_examinations: 199011
+edge_lookups: 209301
+node_edges_out_lookups: 102
+node_edges_in_lookups: 102
+edge_modifications: 10290
+edge_creations: 0
+edge_deletions: 0
+
+max flow: 517
+preflow-push took 319.1125ms
+
+running scaling fulkerson
 scaling fulkerson: 
-path_searches: 22
-successful_path_searches: 14
-edge_examinations: 13825
-edge_lookups: 15136
-node_edges_out_lookups: 1470
-node_edges_in_lookups: 1368
+path_searches: 20
+successful_path_searches: 12
+edge_examinations: 11500
+edge_lookups: 12691
+node_edges_out_lookups: 1246
+node_edges_in_lookups: 1144
 edge_modifications: 0
 edge_creations: 0
 edge_deletions: 0
 
 max flow: 517
-scaling fulkerson took 99.26169ms
+scaling fulkerson took 115.678ms
 
+running ford fulkerson
 ford fulkerson: 
 path_searches: 0
 successful_path_searches: 0
@@ -573,11 +592,28 @@ edge_creations: 0
 edge_deletions: 0
 
 max flow: 517
-ford fulkerson took 31.96929ms
+ford fulkerson took 8.118444ms
+
+running preflow-push
+preflow-push: 
+path_searches: 0
+successful_path_searches: 0
+edge_examinations: 200022
+edge_lookups: 210291
+node_edges_out_lookups: 102
+node_edges_in_lookups: 102
+edge_modifications: 10269
+edge_creations: 0
+edge_deletions: 0
+
+max flow: 517
+preflow-push took 1638.982ms
 
 
-scaling fulkerson with list :: 517 flow in 36.98276ms
-ford fulkerson with list :: 517 flow in 39.82718ms
-scaling fulkerson with matrix :: 517 flow in 99.26169ms
-ford fulkerson with matrix :: 517 flow in 31.96929ms
+scaling fulkerson with list :: 517 flow in 59.19748ms
+ford fulkerson with list :: 517 flow in 4.016878ms
+preflow-push with list :: 517 flow in 319.1125ms
+scaling fulkerson with matrix :: 517 flow in 115.678ms
+ford fulkerson with matrix :: 517 flow in 8.118444ms
+preflow-push with matrix :: 517 flow in 1638.982ms
 

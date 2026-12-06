@@ -1,4 +1,4 @@
-Types: random, bipartite, import, mesh
+Types: random, bipartite, mesh, import
 Select graph generation method: 
 Generation options:
 input file: 
@@ -7,7 +7,47 @@ Graph:
 Nodes: l1, l10, l2, l3, l4, l5, l6, l7, l8, l9, r1, r10, r11, r12, r13, r14, r15, r16, r17, r18, r19, r2, r20, r3, r4, r5, r6, r7, r8, r9, s, t
 230 Edges:
 (u,	v,	weight)
-r18	t	capacity: 27, flow: 0
+l3	r1	capacity: 1, flow: 0
+l3	r2	capacity: 13, flow: 0
+l3	r3	capacity: 15, flow: 0
+l3	r4	capacity: 13, flow: 0
+l3	r5	capacity: 28, flow: 0
+l3	r6	capacity: 3, flow: 0
+l3	r7	capacity: 6, flow: 0
+l3	r8	capacity: 12, flow: 0
+l3	r9	capacity: 4, flow: 0
+l3	r10	capacity: 28, flow: 0
+l3	r11	capacity: 14, flow: 0
+l3	r12	capacity: 15, flow: 0
+l3	r13	capacity: 1, flow: 0
+l3	r14	capacity: 7, flow: 0
+l3	r15	capacity: 27, flow: 0
+l3	r16	capacity: 4, flow: 0
+l3	r17	capacity: 17, flow: 0
+l3	r18	capacity: 17, flow: 0
+l3	r19	capacity: 7, flow: 0
+l3	r20	capacity: 26, flow: 0
+l2	r1	capacity: 15, flow: 0
+l2	r2	capacity: 29, flow: 0
+l2	r3	capacity: 26, flow: 0
+l2	r4	capacity: 12, flow: 0
+l2	r5	capacity: 17, flow: 0
+l2	r6	capacity: 19, flow: 0
+l2	r7	capacity: 30, flow: 0
+l2	r8	capacity: 14, flow: 0
+l2	r9	capacity: 30, flow: 0
+l2	r10	capacity: 7, flow: 0
+l2	r11	capacity: 6, flow: 0
+l2	r12	capacity: 9, flow: 0
+l2	r13	capacity: 16, flow: 0
+l2	r14	capacity: 2, flow: 0
+l2	r15	capacity: 15, flow: 0
+l2	r16	capacity: 29, flow: 0
+l2	r17	capacity: 1, flow: 0
+l2	r18	capacity: 11, flow: 0
+l2	r19	capacity: 11, flow: 0
+l2	r20	capacity: 29, flow: 0
+r16	t	capacity: 23, flow: 0
 l5	r1	capacity: 20, flow: 0
 l5	r2	capacity: 19, flow: 0
 l5	r3	capacity: 25, flow: 0
@@ -28,33 +68,87 @@ l5	r17	capacity: 13, flow: 0
 l5	r18	capacity: 18, flow: 0
 l5	r19	capacity: 8, flow: 0
 l5	r20	capacity: 29, flow: 0
-r9	t	capacity: 25, flow: 0
+r8	t	capacity: 12, flow: 0
+r4	t	capacity: 7, flow: 0
+l8	r1	capacity: 1, flow: 0
+l8	r2	capacity: 2, flow: 0
+l8	r3	capacity: 6, flow: 0
+l8	r4	capacity: 16, flow: 0
+l8	r5	capacity: 25, flow: 0
+l8	r6	capacity: 25, flow: 0
+l8	r7	capacity: 22, flow: 0
+l8	r8	capacity: 27, flow: 0
+l8	r9	capacity: 30, flow: 0
+l8	r10	capacity: 19, flow: 0
+l8	r11	capacity: 16, flow: 0
+l8	r12	capacity: 21, flow: 0
+l8	r13	capacity: 8, flow: 0
+l8	r14	capacity: 30, flow: 0
+l8	r15	capacity: 12, flow: 0
+l8	r16	capacity: 22, flow: 0
+l8	r17	capacity: 25, flow: 0
+l8	r18	capacity: 27, flow: 0
+l8	r19	capacity: 11, flow: 0
+l8	r20	capacity: 19, flow: 0
+s	l1	capacity: 2, flow: 0
+s	l2	capacity: 18, flow: 0
+s	l3	capacity: 22, flow: 0
+s	l4	capacity: 14, flow: 0
+s	l5	capacity: 13, flow: 0
+s	l6	capacity: 20, flow: 0
+s	l7	capacity: 25, flow: 0
+s	l8	capacity: 5, flow: 0
+s	l9	capacity: 29, flow: 0
+s	l10	capacity: 2, flow: 0
+r12	t	capacity: 19, flow: 0
 r1	t	capacity: 9, flow: 0
-l7	r1	capacity: 13, flow: 0
-l7	r2	capacity: 11, flow: 0
-l7	r3	capacity: 16, flow: 0
-l7	r4	capacity: 25, flow: 0
-l7	r5	capacity: 7, flow: 0
-l7	r6	capacity: 12, flow: 0
-l7	r7	capacity: 9, flow: 0
-l7	r8	capacity: 17, flow: 0
-l7	r9	capacity: 26, flow: 0
-l7	r10	capacity: 11, flow: 0
-l7	r11	capacity: 7, flow: 0
-l7	r12	capacity: 12, flow: 0
-l7	r13	capacity: 1, flow: 0
-l7	r14	capacity: 29, flow: 0
-l7	r15	capacity: 9, flow: 0
-l7	r16	capacity: 20, flow: 0
-l7	r17	capacity: 28, flow: 0
-l7	r18	capacity: 14, flow: 0
-l7	r19	capacity: 18, flow: 0
-l7	r20	capacity: 24, flow: 0
-r14	t	capacity: 5, flow: 0
-r5	t	capacity: 26, flow: 0
-r15	t	capacity: 7, flow: 0
-r16	t	capacity: 23, flow: 0
 r20	t	capacity: 18, flow: 0
+l1	r1	capacity: 30, flow: 0
+l1	r2	capacity: 28, flow: 0
+l1	r3	capacity: 20, flow: 0
+l1	r4	capacity: 12, flow: 0
+l1	r5	capacity: 17, flow: 0
+l1	r6	capacity: 25, flow: 0
+l1	r7	capacity: 7, flow: 0
+l1	r8	capacity: 10, flow: 0
+l1	r9	capacity: 16, flow: 0
+l1	r10	capacity: 23, flow: 0
+l1	r11	capacity: 23, flow: 0
+l1	r12	capacity: 30, flow: 0
+l1	r13	capacity: 1, flow: 0
+l1	r14	capacity: 2, flow: 0
+l1	r15	capacity: 3, flow: 0
+l1	r16	capacity: 22, flow: 0
+l1	r17	capacity: 16, flow: 0
+l1	r18	capacity: 25, flow: 0
+l1	r19	capacity: 12, flow: 0
+l1	r20	capacity: 9, flow: 0
+r9	t	capacity: 25, flow: 0
+l4	r1	capacity: 17, flow: 0
+l4	r2	capacity: 17, flow: 0
+l4	r3	capacity: 19, flow: 0
+l4	r4	capacity: 6, flow: 0
+l4	r5	capacity: 10, flow: 0
+l4	r6	capacity: 2, flow: 0
+l4	r7	capacity: 6, flow: 0
+l4	r8	capacity: 1, flow: 0
+l4	r9	capacity: 20, flow: 0
+l4	r10	capacity: 1, flow: 0
+l4	r11	capacity: 18, flow: 0
+l4	r12	capacity: 29, flow: 0
+l4	r13	capacity: 2, flow: 0
+l4	r14	capacity: 9, flow: 0
+l4	r15	capacity: 22, flow: 0
+l4	r16	capacity: 10, flow: 0
+l4	r17	capacity: 5, flow: 0
+l4	r18	capacity: 23, flow: 0
+l4	r19	capacity: 12, flow: 0
+l4	r20	capacity: 21, flow: 0
+r15	t	capacity: 7, flow: 0
+r10	t	capacity: 17, flow: 0
+r3	t	capacity: 30, flow: 0
+r11	t	capacity: 6, flow: 0
+r19	t	capacity: 2, flow: 0
 l6	r1	capacity: 30, flow: 0
 l6	r2	capacity: 14, flow: 0
 l6	r3	capacity: 28, flow: 0
@@ -75,9 +169,30 @@ l6	r17	capacity: 18, flow: 0
 l6	r18	capacity: 14, flow: 0
 l6	r19	capacity: 30, flow: 0
 l6	r20	capacity: 15, flow: 0
-r12	t	capacity: 19, flow: 0
-r17	t	capacity: 7, flow: 0
-r8	t	capacity: 12, flow: 0
+r13	t	capacity: 9, flow: 0
+r18	t	capacity: 27, flow: 0
+r5	t	capacity: 26, flow: 0
+r7	t	capacity: 11, flow: 0
+l7	r1	capacity: 13, flow: 0
+l7	r2	capacity: 11, flow: 0
+l7	r3	capacity: 16, flow: 0
+l7	r4	capacity: 25, flow: 0
+l7	r5	capacity: 7, flow: 0
+l7	r6	capacity: 12, flow: 0
+l7	r7	capacity: 9, flow: 0
+l7	r8	capacity: 17, flow: 0
+l7	r9	capacity: 26, flow: 0
+l7	r10	capacity: 11, flow: 0
+l7	r11	capacity: 7, flow: 0
+l7	r12	capacity: 12, flow: 0
+l7	r13	capacity: 1, flow: 0
+l7	r14	capacity: 29, flow: 0
+l7	r15	capacity: 9, flow: 0
+l7	r16	capacity: 20, flow: 0
+l7	r17	capacity: 28, flow: 0
+l7	r18	capacity: 14, flow: 0
+l7	r19	capacity: 18, flow: 0
+l7	r20	capacity: 24, flow: 0
 l9	r1	capacity: 18, flow: 0
 l9	r2	capacity: 21, flow: 0
 l9	r3	capacity: 4, flow: 0
@@ -98,17 +213,8 @@ l9	r17	capacity: 30, flow: 0
 l9	r18	capacity: 24, flow: 0
 l9	r19	capacity: 10, flow: 0
 l9	r20	capacity: 5, flow: 0
-s	l1	capacity: 2, flow: 0
-s	l2	capacity: 18, flow: 0
-s	l3	capacity: 22, flow: 0
-s	l4	capacity: 14, flow: 0
-s	l5	capacity: 13, flow: 0
-s	l6	capacity: 20, flow: 0
-s	l7	capacity: 25, flow: 0
-s	l8	capacity: 5, flow: 0
-s	l9	capacity: 29, flow: 0
-s	l10	capacity: 2, flow: 0
-r3	t	capacity: 30, flow: 0
+r17	t	capacity: 7, flow: 0
+r14	t	capacity: 5, flow: 0
 l10	r1	capacity: 13, flow: 0
 l10	r2	capacity: 29, flow: 0
 l10	r3	capacity: 20, flow: 0
@@ -130,129 +236,25 @@ l10	r18	capacity: 23, flow: 0
 l10	r19	capacity: 20, flow: 0
 l10	r20	capacity: 25, flow: 0
 r2	t	capacity: 5, flow: 0
-l3	r1	capacity: 1, flow: 0
-l3	r2	capacity: 13, flow: 0
-l3	r3	capacity: 15, flow: 0
-l3	r4	capacity: 13, flow: 0
-l3	r5	capacity: 28, flow: 0
-l3	r6	capacity: 3, flow: 0
-l3	r7	capacity: 6, flow: 0
-l3	r8	capacity: 12, flow: 0
-l3	r9	capacity: 4, flow: 0
-l3	r10	capacity: 28, flow: 0
-l3	r11	capacity: 14, flow: 0
-l3	r12	capacity: 15, flow: 0
-l3	r13	capacity: 1, flow: 0
-l3	r14	capacity: 7, flow: 0
-l3	r15	capacity: 27, flow: 0
-l3	r16	capacity: 4, flow: 0
-l3	r17	capacity: 17, flow: 0
-l3	r18	capacity: 17, flow: 0
-l3	r19	capacity: 7, flow: 0
-l3	r20	capacity: 26, flow: 0
-r4	t	capacity: 7, flow: 0
-r10	t	capacity: 17, flow: 0
-l1	r1	capacity: 30, flow: 0
-l1	r2	capacity: 28, flow: 0
-l1	r3	capacity: 20, flow: 0
-l1	r4	capacity: 12, flow: 0
-l1	r5	capacity: 17, flow: 0
-l1	r6	capacity: 25, flow: 0
-l1	r7	capacity: 7, flow: 0
-l1	r8	capacity: 10, flow: 0
-l1	r9	capacity: 16, flow: 0
-l1	r10	capacity: 23, flow: 0
-l1	r11	capacity: 23, flow: 0
-l1	r12	capacity: 30, flow: 0
-l1	r13	capacity: 1, flow: 0
-l1	r14	capacity: 2, flow: 0
-l1	r15	capacity: 3, flow: 0
-l1	r16	capacity: 22, flow: 0
-l1	r17	capacity: 16, flow: 0
-l1	r18	capacity: 25, flow: 0
-l1	r19	capacity: 12, flow: 0
-l1	r20	capacity: 9, flow: 0
-r7	t	capacity: 11, flow: 0
-l2	r1	capacity: 15, flow: 0
-l2	r2	capacity: 29, flow: 0
-l2	r3	capacity: 26, flow: 0
-l2	r4	capacity: 12, flow: 0
-l2	r5	capacity: 17, flow: 0
-l2	r6	capacity: 19, flow: 0
-l2	r7	capacity: 30, flow: 0
-l2	r8	capacity: 14, flow: 0
-l2	r9	capacity: 30, flow: 0
-l2	r10	capacity: 7, flow: 0
-l2	r11	capacity: 6, flow: 0
-l2	r12	capacity: 9, flow: 0
-l2	r13	capacity: 16, flow: 0
-l2	r14	capacity: 2, flow: 0
-l2	r15	capacity: 15, flow: 0
-l2	r16	capacity: 29, flow: 0
-l2	r17	capacity: 1, flow: 0
-l2	r18	capacity: 11, flow: 0
-l2	r19	capacity: 11, flow: 0
-l2	r20	capacity: 29, flow: 0
-r11	t	capacity: 6, flow: 0
-r19	t	capacity: 2, flow: 0
-l4	r1	capacity: 17, flow: 0
-l4	r2	capacity: 17, flow: 0
-l4	r3	capacity: 19, flow: 0
-l4	r4	capacity: 6, flow: 0
-l4	r5	capacity: 10, flow: 0
-l4	r6	capacity: 2, flow: 0
-l4	r7	capacity: 6, flow: 0
-l4	r8	capacity: 1, flow: 0
-l4	r9	capacity: 20, flow: 0
-l4	r10	capacity: 1, flow: 0
-l4	r11	capacity: 18, flow: 0
-l4	r12	capacity: 29, flow: 0
-l4	r13	capacity: 2, flow: 0
-l4	r14	capacity: 9, flow: 0
-l4	r15	capacity: 22, flow: 0
-l4	r16	capacity: 10, flow: 0
-l4	r17	capacity: 5, flow: 0
-l4	r18	capacity: 23, flow: 0
-l4	r19	capacity: 12, flow: 0
-l4	r20	capacity: 21, flow: 0
 r6	t	capacity: 24, flow: 0
-l8	r1	capacity: 1, flow: 0
-l8	r2	capacity: 2, flow: 0
-l8	r3	capacity: 6, flow: 0
-l8	r4	capacity: 16, flow: 0
-l8	r5	capacity: 25, flow: 0
-l8	r6	capacity: 25, flow: 0
-l8	r7	capacity: 22, flow: 0
-l8	r8	capacity: 27, flow: 0
-l8	r9	capacity: 30, flow: 0
-l8	r10	capacity: 19, flow: 0
-l8	r11	capacity: 16, flow: 0
-l8	r12	capacity: 21, flow: 0
-l8	r13	capacity: 8, flow: 0
-l8	r14	capacity: 30, flow: 0
-l8	r15	capacity: 12, flow: 0
-l8	r16	capacity: 22, flow: 0
-l8	r17	capacity: 25, flow: 0
-l8	r18	capacity: 27, flow: 0
-l8	r19	capacity: 11, flow: 0
-l8	r20	capacity: 19, flow: 0
-r13	t	capacity: 9, flow: 0
 
 
+running scaling fulkerson
 scaling fulkerson: 
-path_searches: 23
-successful_path_searches: 18
-edge_examinations: 2469
-edge_lookups: 2921
-node_edges_out_lookups: 194
-node_edges_in_lookups: 162
+path_searches: 24
+successful_path_searches: 19
+edge_examinations: 2364
+edge_lookups: 2831
+node_edges_out_lookups: 190
+node_edges_in_lookups: 158
 edge_modifications: 0
 edge_creations: 0
 edge_deletions: 0
 
 max flow: 150
-scaling fulkerson took 3.172256ms
+scaling fulkerson took 5.191256ms
 
+running ford fulkerson
 ford fulkerson: 
 path_searches: 0
 successful_path_searches: 0
@@ -265,22 +267,39 @@ edge_creations: 0
 edge_deletions: 0
 
 max flow: 150
-ford fulkerson took 2.102126ms
+ford fulkerson took 2.108348ms
 
+running preflow-push
+preflow-push: 
+path_searches: 0
+successful_path_searches: 0
+edge_examinations: 1053
+edge_lookups: 1158
+node_edges_out_lookups: 32
+node_edges_in_lookups: 32
+edge_modifications: 105
+edge_creations: 0
+edge_deletions: 0
+
+max flow: 150
+preflow-push took 2.344768ms
+
+running scaling fulkerson
 scaling fulkerson: 
 path_searches: 20
 successful_path_searches: 15
-edge_examinations: 1654
-edge_lookups: 2061
-node_edges_out_lookups: 146
-node_edges_in_lookups: 114
+edge_examinations: 2058
+edge_lookups: 2471
+node_edges_out_lookups: 170
+node_edges_in_lookups: 138
 edge_modifications: 0
 edge_creations: 0
 edge_deletions: 0
 
 max flow: 150
-scaling fulkerson took 4.353348ms
+scaling fulkerson took 7.436172ms
 
+running ford fulkerson
 ford fulkerson: 
 path_searches: 0
 successful_path_searches: 0
@@ -293,11 +312,28 @@ edge_creations: 0
 edge_deletions: 0
 
 max flow: 150
-ford fulkerson took 2.251711ms
+ford fulkerson took 2.381679ms
+
+running preflow-push
+preflow-push: 
+path_searches: 0
+successful_path_searches: 0
+edge_examinations: 1185
+edge_lookups: 1286
+node_edges_out_lookups: 32
+node_edges_in_lookups: 32
+edge_modifications: 101
+edge_creations: 0
+edge_deletions: 0
+
+max flow: 150
+preflow-push took 4.151447ms
 
 
-scaling fulkerson with list :: 150 flow in 3.172256ms
-ford fulkerson with list :: 150 flow in 2.102126ms
-scaling fulkerson with matrix :: 150 flow in 4.353348ms
-ford fulkerson with matrix :: 150 flow in 2.251711ms
+scaling fulkerson with list :: 150 flow in 5.191256ms
+ford fulkerson with list :: 150 flow in 2.108348ms
+preflow-push with list :: 150 flow in 2.344768ms
+scaling fulkerson with matrix :: 150 flow in 7.436172ms
+ford fulkerson with matrix :: 150 flow in 2.381679ms
+preflow-push with matrix :: 150 flow in 4.151447ms
 
