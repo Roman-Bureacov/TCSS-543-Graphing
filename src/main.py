@@ -1,4 +1,5 @@
 import copy
+from time import perf_counter
 
 import graphs
 import scaling_fulkerson
@@ -122,18 +123,24 @@ def main():
     for (name, find_max_flow) in algos:
         # copy the graph so that the algorithm can mess with the edge values
         graph_copy = copy.deepcopy(graph)
+        graph_copy.metrics = graphs.Metrics()
+
+        start = perf_counter()
         max_flow = find_max_flow(graph_copy, graph_copy.source, graph_copy.sink)
+        runtime = (perf_counter() - start) * 1000
+
         print()
         print(f"{name}:")
         print(graph_copy)
+        print(graph_copy.metrics)
         print(f"max flow:", max_flow)
 
-        flows.append((name, max_flow))
+        flows.append((name, max_flow, runtime))
 
     print()
-    print('\n'.join(f"{name}: {flow}" for (name, flow) in flows))
+    print('\n'.join(f"{name}: {flow} in {runtime}ms" for (name, flow, runtime) in flows))
 
-    if len(set(flow for (name, flow) in flows)) != 1:
+    if len(set(flow for (_, flow, _) in flows)) != 1:
         print(f"DIVERGENT FLOWS!")
         exit(1)
 
