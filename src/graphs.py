@@ -9,9 +9,6 @@ notation is: edges are (u, v) where an edge goes from u to v
 
 """
 
-from abc import abstractmethod, ABC
-from typing import override
-
 import math
 import random
 
@@ -21,6 +18,10 @@ class Node:
     def __init__(self, name: str):
         self.name = name
 
+    def __repr__(self):
+        return self.name
+    def __str__(self):
+        return self.name
     def __hash__(self):
         return self.name.__hash__()
 
@@ -36,10 +37,6 @@ class Node:
         return self.name >= other.name
     def __gt__(self, other):
         return self.name > other.name
-
-
-source = Node('s')
-sink = Node('t')
 
 class Edge:
     """
@@ -64,6 +61,9 @@ class Edge:
 from typing import Protocol
 
 class Graph(Protocol):
+    source: Node
+    sink: Node
+
     def __init__(self, edges: set[Node]):
         """
         Creates a graph with a given, fixed set of [Node]s
@@ -115,7 +115,9 @@ class Graph(Protocol):
         * Every edge has a non-negative capacity and flow
         """
         visited = set()
-        working = [source]
+        working = [self.source]
+
+        # TODO: Cycle checking. This isn't realllly needed, but could help
 
         while len(working) > 0:
             next = working.pop(0)
@@ -123,11 +125,11 @@ class Graph(Protocol):
                 return False
             visited.add(next)
 
-            connected_nodes = graph[next, Node]
-            working.union(connected_nodes)
+            for node in self[next, Node]:
+                if node not in visited and node not in working:
+                    working.append(node)
 
-            for node in connected_nodes:
-                edge = graph[next, node]
+                edge = self[next, node]
                 if not edge.valid():
                     return False
         return True
@@ -139,7 +141,17 @@ class AdjacencyList(Graph):
     def __init__(self, edges: set[Node]):
         self.list = dict()
         for node in edges:
+            if node.name == 's':
+                self.source = node
+            elif node.name == 't':
+                self.sink = node
+
             self.list[node] = dict()
+
+        if not self.source:
+            raise ValueError("No source provided")
+        if not self.sink:
+            raise ValueError("No sink provided")
 
     def nodes(self):
         return set(self.list.keys())
@@ -205,6 +217,9 @@ class AdjacencyList(Graph):
     def __contains__(self, item: Node):
         return item in self.list
 
+    def valid_network(self):
+        return super().valid_network()
+
     def __str__(self) -> str:
         # make node string
         nodes = [u.name for u in self.nodes()]
@@ -238,6 +253,17 @@ class AdjacencyMatrix:
         self.node_list.sort()
 
         self.matrix: list[Edge] = [None for _ in range(len(self.node_list)**2)]
+
+        for node in self.node_list:
+            if node.name == 's':
+                self.source = node
+            elif node.name == 't':
+                self.sink = node
+
+        if not self.source:
+            raise ValueError("No source provided")
+        if not self.sink:
+            raise ValueError("No sink provided")
 
     def nodes(self):
         return set(self.node_list)
@@ -326,6 +352,9 @@ class AdjacencyMatrix:
 
     def __contains__(self, item: Node):
         return item in self.node_list
+
+    def valid_network(self):
+        return super().valid_network()
 
     def __str__(self) -> str:
         # make node string
@@ -433,11 +462,13 @@ def generate_mesh(n: int,
     w = math.ceil(math.sqrt(n * aspect)) # see: w * h = n, where w * 1/aspect = h
     h = math.ceil(w * 1/aspect)
 
+    source = Node('s')
     # create a grid to operate on
     node_matrix: list[list[Node]] = [
         [None for j in range(1,w+1)]  # width
         for i in range(1,h+1)  # height
     ]
+    sink = Node('t')
 
     # create the nodes in the grid
     for i in range(n):
@@ -614,10 +645,12 @@ def generate_bipartite(
     if max_edges < min_edges: raise ValueError('illegal condition: max edges < min edges')
     if min_edges < 0: raise ValueError('illegal condition: min edges < 0')
 
+    source = Node('s')
+    sink = Node('t')
     set_x = {Node(f"nx{i}") for i in range(x)}
     set_y = {Node(f"ny{x + i}") for i in range(y)}
 
-    nodes = set_x.union(set_y).union({source, sink})
+    nodes = set_x | set_y | {source, sink}
     graph = graph_class(nodes)
 
     # add to graph
