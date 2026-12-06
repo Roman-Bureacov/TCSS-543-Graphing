@@ -13,11 +13,30 @@ from abc import abstractmethod, ABC
 from typing import override
 
 import math
-import pathlib
 import random
-from enum import Enum
 
-Node = str
+class Node:
+    name: str
+
+    def __init__(self, name: str):
+        self.name = name
+
+    def __hash__(self):
+        return self.name.__hash__()
+
+    def __lt__(self, other):
+        return self.name < other.name
+    def __le__(self, other):
+        return self.name <= other.name
+    def __eq__(self, other):
+        return type(other) == Node and self.name == other.name
+    def __ne__(self, other):
+        return self.name != other.name
+    def __ge__(self, other):
+        return self.name >= other.name
+    def __gt__(self, other):
+        return self.name > other.name
+
 
 source = Node('s')
 sink = Node('t')
@@ -35,6 +54,9 @@ class Edge:
 
     def remaining_capacity(self):
         return self.capacity - self.flow
+
+    def valid(self):
+        return self.capacity >= self.flow >= 0
 
     def __str__(self):
         return f"capacity: {self.capacity}, flow: {self.flow}"
@@ -79,6 +101,36 @@ class Graph(Protocol):
         [del graph[u, v]] deletes the edge from [u] to [v]
         """
         ...
+
+    def __contains__(self, item: Node):
+        """
+        Returns [True] if the [Node], [item], is in the graph
+        """
+        ...
+
+    def valid_network(self):
+        """
+        Returns [True] if the graph is a valid network. That is, the following constraints hold:
+        * The graph is acyclic; and
+        * Every edge has a non-negative capacity and flow
+        """
+        visited = set()
+        working = [source]
+
+        while len(working) > 0:
+            next = working.pop(0)
+            if next in visited:
+                return False
+            visited.add(next)
+
+            connected_nodes = graph[next, Node]
+            working.union(connected_nodes)
+
+            for node in connected_nodes:
+                edge = graph[next, node]
+                if not edge.valid():
+                    return False
+        return True
 
 class AdjacencyList(Graph):
     """A graph represented by an adjacency list
@@ -131,6 +183,9 @@ class AdjacencyList(Graph):
             if type(snd) != Node:
                 raise IndexError(f"Second tuple elment is not a Node! {type(snd)} {subscript}")
 
+            if fst == snd:
+                raise IndexError(f"No self edges allowed!")
+
             self.list[fst][snd] = value
         else:
             raise IndexError(f"Invalid index {type(subscript)} {subscript}")
@@ -147,9 +202,12 @@ class AdjacencyList(Graph):
         else:
             raise IndexError(f"Invalid index {type(subscript)} {subscript}")
 
+    def __contains__(self, item: Node):
+        return item in self.list
+
     def __str__(self) -> str:
         # make node string
-        nodes = [str(u) for u in self.nodes()]
+        nodes = [u.name for u in self.nodes()]
         nodes.sort()
         node_str = ', '.join(nodes)
 
@@ -266,9 +324,12 @@ class AdjacencyMatrix:
         else:
             raise IndexError("Invalid index")
 
+    def __contains__(self, item: Node):
+        return item in self.node_list
+
     def __str__(self) -> str:
         # make node string
-        node_text = ', '.join(self.node_list)
+        node_text = ', '.join(node.name for node in self.node_list)
 
         edge_text = ''
         edge_count = 0
@@ -604,8 +665,8 @@ def import_graph(
 
     for line in content.strip().split("\n"):
         u, v, w = line.split()
-        nodes.add(u)
-        nodes.add(v)
+        nodes.add(Node(u))
+        nodes.add(Node(v))
 
     graph = graph_class(nodes)
 
@@ -613,7 +674,7 @@ def import_graph(
         # node_u node_v weight
         # extract all node and edge information
         u, v, w = line.split()
-        graph[u, v] = Edge(int(w))
+        graph[Node(u), Node(v)] = Edge(int(w))
 
     return graph
 
