@@ -1,14 +1,24 @@
+import copy
+
 import graphs
+import scaling_fulkerson
+
+graph_class_map = {
+    "list":   graphs.AdjacencyList,
+    "matrix": graphs.AdjacencyMatrix
+}
+graph_generation_set = {
+    "random",
+    "mesh",
+    "bipartite",
+    "import",
+}
+algos = [
+    ("scaling fulkerson", scaling_fulkerson.find_max_flow),
+]
 
 def main():
     graph_class = None
-    graph_class_map = {
-        "list":   graphs.AdjacencyList,
-        "matrix": graphs.AdjacencyMatrix
-    }
-
-
-
     while not graph_class:
         print("Types: " + ', '.join(graph_class_map.keys()))
         graph_type_input = input("Select graph type: ")
@@ -19,16 +29,9 @@ def main():
         else:
             print("Invalid graph type")
 
+    # Generate graph
+
     graph_generation = None
-    graph_generation_set = {
-        "random",
-        "mesh",
-        "bipartite",
-        "import",
-    }
-
-
-
     while not graph_generation:
         print("Types: " + ', '.join(graph_generation_set))
         graph_generation_input = input("Select graph generation method: ")
@@ -38,8 +41,6 @@ def main():
             graph_generation = graph_generation_input
         else:
             print("Invalid graph generation type")
-
-
 
     graph = None
     print("Generation options:")
@@ -111,11 +112,23 @@ def main():
         print(f"Graph generation method {graph_generation} is not implemented")
         raise NotImplementedError
 
-    # TODO: Query and run flow algorithm
-
-    print()
     print(graph)
 
+    # Run algoritms on provided graph
+
+    flows = []
+    for (name, find_max_flow) in algos:
+        # copy the graph so that the algorithm can mess with the edge values
+        graph_copy = copy.deepcopy(graph)
+        max_flow = find_max_flow(graph_copy, graph_copy.source, graph_copy.sink)
+        print()
+        print(f"{name}:")
+        print(graph_copy)
+        print(f"{name} max flow:", max_flow)
+
+        flows.append((name, max_flow))
+
+    print('\n'.join(f"{name}: {flow}" for (name, flow) in flows))
 
 if __name__ == '__main__':
     main()

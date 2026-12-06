@@ -9,18 +9,34 @@ notation is: edges are (u, v) where an edge goes from u to v
 
 """
 
-from abc import abstractmethod, ABC
-from typing import override
-
 import math
-import pathlib
 import random
-from enum import Enum
 
-Node = str
+class Node:
+    name: str
 
-source = Node('s')
-sink = Node('t')
+    def __init__(self, name: str):
+        self.name = name
+
+    def __repr__(self):
+        return self.name
+    def __str__(self):
+        return self.name
+    def __hash__(self):
+        return self.name.__hash__()
+
+    def __lt__(self, other):
+        return self.name < other.name
+    def __le__(self, other):
+        return self.name <= other.name
+    def __eq__(self, other):
+        return type(other) == Node and self.name == other.name
+    def __ne__(self, other):
+        return self.name != other.name
+    def __ge__(self, other):
+        return self.name >= other.name
+    def __gt__(self, other):
+        return self.name > other.name
 
 class Edge:
     """
@@ -36,12 +52,18 @@ class Edge:
     def remaining_capacity(self):
         return self.capacity - self.flow
 
+    def valid(self):
+        return self.capacity >= self.flow >= 0
+
     def __str__(self):
         return f"capacity: {self.capacity}, flow: {self.flow}"
 
 from typing import Protocol
 
 class Graph(Protocol):
+    source: Node
+    sink: Node
+
     def __init__(self, edges: set[Node]):
         """
         Creates a graph with a given, fixed set of [Node]s
@@ -80,6 +102,38 @@ class Graph(Protocol):
         """
         ...
 
+    def __contains__(self, item: Node):
+        """
+        Returns [True] if the [Node], [item], is in the graph
+        """
+        ...
+
+    def valid_network(self):
+        """
+        Returns [True] if the graph is a valid network. That is, the following constraints hold:
+        * The graph is acyclic; and
+        * Every edge has a non-negative capacity and flow
+        """
+        visited = set()
+        working = [self.source]
+
+        # TODO: Cycle checking. This isn't realllly needed, but could help
+
+        while len(working) > 0:
+            next = working.pop(0)
+            if next in visited:
+                return False
+            visited.add(next)
+
+            for node in self[next, Node]:
+                if node not in visited and node not in working:
+                    working.append(node)
+
+                edge = self[next, node]
+                if not edge.valid():
+                    return False
+        return True
+
 class AdjacencyList(Graph):
     """A graph represented by an adjacency list
     """
@@ -87,27 +141,45 @@ class AdjacencyList(Graph):
     def __init__(self, edges: set[Node]):
         self.list = dict()
         for node in edges:
+            if node.name == 's':
+                self.source = node
+            elif node.name == 't':
+                self.sink = node
+
             self.list[node] = dict()
+
+        if not self.source:
+            raise ValueError("No source provided")
+        if not self.sink:
+            raise ValueError("No sink provided")
 
     def nodes(self):
         return set(self.list.keys())
 
     def __getitem__(self, subscript):
-        if type(subscript) != tuple:
+        if type(subscript) != tuple or len(subscript) != 2:
             raise IndexError(f"Invalid index {type(subscript)} {subscript}")
 
         fst, snd = subscript
+        if type(fst) != Node and fst is not Node:
+            raise IndexError(f"First tuple elment is not a Node! {type(fst)} {subscript}")
+        if type(snd) != Node and snd is not Node:
+            raise IndexError(f"Second tuple elment is not a Node! {type(snd)} {subscript}")
 
+
+        # graph[u, Node]
         if type(fst) is Node and snd is Node:
-            # Find going from [fst]
             return set(self.list[fst])
+
+        # graph[Node, v]
         elif fst is Node and type(snd) is Node:
-                # Find going to [snd]
             nodes = set()
             for node in self.nodes():
                 if snd in self.list[node]:
                     nodes.add(node)
             return nodes
+
+        # graph[u, v]
         elif type(fst) is Node and type(snd) is Node:
             if snd in self.list[fst]:
                 return self.list[fst][snd]
@@ -116,22 +188,41 @@ class AdjacencyList(Graph):
             raise IndexError(f"Invalid index {type(subscript)} {subscript}")
 
     def __setitem__(self, subscript, value):
-        if type(subscript) == tuple:
+        if type(subscript) == tuple and len(subscript) == 2:
             fst, snd = subscript
+            if type(fst) != Node:
+                raise IndexError(f"First tuple elment is not a Node! {type(fst)} {subscript}")
+            if type(snd) != Node:
+                raise IndexError(f"Second tuple elment is not a Node! {type(snd)} {subscript}")
+
+            if fst == snd:
+                raise IndexError(f"No self edges allowed!")
+
             self.list[fst][snd] = value
         else:
             raise IndexError(f"Invalid index {type(subscript)} {subscript}")
 
     def __delitem__(self, subscript):
-        if type(subscript) == tuple:
+        if type(subscript) == tuple and len(subscript) == 2:
             fst, snd = subscript
+            if type(fst) != Node:
+                raise IndexError(f"First tuple elment is not a Node! {type(fst)} {subscript}")
+            if type(snd) != Node:
+                raise IndexError(f"Second tuple elment is not a Node! {type(snd)} {subscript}")
+
             del self.list[fst][snd]
         else:
             raise IndexError(f"Invalid index {type(subscript)} {subscript}")
 
+    def __contains__(self, item: Node):
+        return item in self.list
+
+    def valid_network(self):
+        return super().valid_network()
+
     def __str__(self) -> str:
         # make node string
-        nodes = [str(u) for u in self.nodes()]
+        nodes = [u.name for u in self.nodes()]
         nodes.sort()
         node_str = ', '.join(nodes)
 
@@ -163,36 +254,76 @@ class AdjacencyMatrix:
 
         self.matrix: list[Edge] = [None for _ in range(len(self.node_list)**2)]
 
+        for node in self.node_list:
+            if node.name == 's':
+                self.source = node
+            elif node.name == 't':
+                self.sink = node
+
+        if not self.source:
+            raise ValueError("No source provided")
+        if not self.sink:
+            raise ValueError("No sink provided")
+
     def nodes(self):
         return set(self.node_list)
 
     def __getitem__(self, subscript):
-        if type(subscript) != tuple:
+        if type(subscript) != tuple or len(subscript) != 2:
             raise IndexError(f"Invalid index {type(subscript)} {subscript}")
 
         fst, snd = subscript
+        if type(fst) != Node and fst is not Node:
+            raise IndexError(f"First tuple elment is not a Node! {type(fst)} {subscript}")
+        if type(snd) != Node and snd is not Node:
+            raise IndexError(f"Second tuple elment is not a Node! {type(snd)} {subscript}")
+
         row_len = len(self.node_list)
 
+        # graph[u, Node]
         if type(fst) is Node and snd is Node:
             row_idx = self.node_list.index(fst)
 
-            nodes = set(self.matrix[row_len * row_idx:][:row_len])
-            if None in nodes: nodes.remove(None)
+            sets = zip(self.node_list,
+                       self.matrix[row_len * row_idx:][:row_len],
+                       strict=True)
+
+            nodes = set()
+            for (node, edge) in sets:
+                if edge: nodes.add(node)
             return nodes
+
+        # graph[Node, v]
         elif fst is Node and type(snd) is Node:
             col_idx = self.node_list.index(snd)
 
-            nodes = set(self.matrix[slice(start = col_idx, stop = row_len**2, step = row_len)])
-            if None in nodes: nodes.remove(None)
+            sets = zip(self.node_list,
+                       self.matrix[slice(col_idx, row_len**2, row_len)],
+                       strict=True)
+
+            nodes = set()
+            for (node, edge) in sets:
+                if edge: nodes.add(node)
             return nodes
+
+        # graph[u, v]
         elif type(fst) is Node and type(snd) is Node:
-            return self.list[fst][snd]
+            row_idx = self.node_list.index(fst)
+            col_idx = self.node_list.index(snd)
+
+            return self.matrix[row_len * row_idx + col_idx]
+
+        # otherwise: error
         else:
             raise IndexError(f"Invalid index {type(subscript)} {subscript}")
 
     def __setitem__(self, subscript, value):
-        if type(subscript) == tuple:
+        if type(subscript) == tuple and len(subscript) == 2:
             fst, snd = subscript
+            if type(fst) != Node:
+                raise IndexError(f"First tuple elment is not a Node! {type(fst)} {subscript}")
+            if type(snd) != Node:
+                raise IndexError(f"Second tuple elment is not a Node! {type(snd)} {subscript}")
 
             row_len = len(self.node_list)
             row_idx = self.node_list.index(fst)
@@ -203,13 +334,12 @@ class AdjacencyMatrix:
             raise IndexError(f"Invalid index")
 
     def __delitem__(self, subscript):
-        if type(subscript) == tuple:
+        if type(subscript) == tuple and len(subscript) == 2:
             fst, snd = subscript
-
             if type(fst) != Node:
-                return IndexError(f"Invalid first index type {type(fst)}")
+                raise IndexError(f"First tuple elment is not a Node! {type(fst)} {subscript}")
             if type(snd) != Node:
-                return IndexError(f"Invalid second index type {type(snd)}")
+                raise IndexError(f"Second tuple elment is not a Node! {type(snd)} {subscript}")
 
             row_len = len(self.node_list)
             row_idx = self.node_list.index(fst)
@@ -220,9 +350,15 @@ class AdjacencyMatrix:
         else:
             raise IndexError("Invalid index")
 
+    def __contains__(self, item: Node):
+        return item in self.node_list
+
+    def valid_network(self):
+        return super().valid_network()
+
     def __str__(self) -> str:
         # make node string
-        node_text = ', '.join(self.node_list)
+        node_text = ', '.join(node.name for node in self.node_list)
 
         edge_text = ''
         edge_count = 0
@@ -326,11 +462,13 @@ def generate_mesh(n: int,
     w = math.ceil(math.sqrt(n * aspect)) # see: w * h = n, where w * 1/aspect = h
     h = math.ceil(w * 1/aspect)
 
+    source = Node('s')
     # create a grid to operate on
     node_matrix: list[list[Node]] = [
         [None for j in range(1,w+1)]  # width
         for i in range(1,h+1)  # height
     ]
+    sink = Node('t')
 
     # create the nodes in the grid
     for i in range(n):
@@ -338,7 +476,7 @@ def generate_mesh(n: int,
         y = i % w
         node_matrix[x][y] = Node(f'n{x}x{y}')
 
-    graph = graph_class([source] + [node for row in node_matrix for node in row] + [sink])
+    graph = graph_class([source] + [node for row in node_matrix for node in row if node] + [sink])
 
     # create a run across the top (L2R) then (down) on the right side
     run1 = []
@@ -507,10 +645,12 @@ def generate_bipartite(
     if max_edges < min_edges: raise ValueError('illegal condition: max edges < min edges')
     if min_edges < 0: raise ValueError('illegal condition: min edges < 0')
 
+    source = Node('s')
+    sink = Node('t')
     set_x = {Node(f"nx{i}") for i in range(x)}
     set_y = {Node(f"ny{x + i}") for i in range(y)}
 
-    nodes = set_x.union(set_y).union({source, sink})
+    nodes = set_x | set_y | {source, sink}
     graph = graph_class(nodes)
 
     # add to graph
@@ -558,8 +698,8 @@ def import_graph(
 
     for line in content.strip().split("\n"):
         u, v, w = line.split()
-        nodes.add(u)
-        nodes.add(v)
+        nodes.add(Node(u))
+        nodes.add(Node(v))
 
     graph = graph_class(nodes)
 
@@ -567,7 +707,7 @@ def import_graph(
         # node_u node_v weight
         # extract all node and edge information
         u, v, w = line.split()
-        graph[u, v] = Edge(int(w))
+        graph[Node(u), Node(v)] = Edge(int(w))
 
     return graph
 
