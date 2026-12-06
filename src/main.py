@@ -1,6 +1,7 @@
+import copy
+
 import graphs
 import scaling_fulkerson
-import copy
 
 graph_class_map = {
     "list":   graphs.AdjacencyList,
@@ -13,7 +14,7 @@ graph_generation_set = {
     "import",
 }
 algos = [
-    ("scaling fulkerson", scaling_fulkerson.find_max_flow)
+    ("scaling fulkerson", scaling_fulkerson.find_max_flow),
 ]
 
 def main():
@@ -115,15 +116,19 @@ def main():
 
     # Run algoritms on provided graph
 
+    flows = []
     for (name, find_max_flow) in algos:
         # copy the graph so that the algorithm can mess with the edge values
         graph_copy = copy.deepcopy(graph)
-        max_flow = find_max_flow(graph_copy, graphs.source, graphs.sink)
+        max_flow = find_max_flow(graph_copy, graph_copy.source, graph_copy.sink)
         print()
         print(f"{name}:")
         print(graph_copy)
         print(f"{name} max flow:", max_flow)
 
+        flows.append((name, max_flow))
+
+    print('\n'.join(f"{name}: {flow}" for (name, flow) in flows))
 
 if __name__ == '__main__':
     main()
