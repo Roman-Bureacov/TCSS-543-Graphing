@@ -126,11 +126,16 @@ def main():
         print()
         print(f"{name}:")
         print(graph_copy)
-        print(f"{name} max flow:", max_flow)
+        print(f"max flow:", max_flow)
 
         flows.append((name, max_flow))
 
+    print()
     print('\n'.join(f"{name}: {flow}" for (name, flow) in flows))
+
+    if len(set(flow for (name, flow) in flows)) != 1:
+        print(f"DIVERGENT FLOWS!")
+        exit(1)
 
 if __name__ == '__main__':
     main()
