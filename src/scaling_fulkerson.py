@@ -1,5 +1,5 @@
 from collections import deque
-from graphs import Graph, Node, Edge, AdjacencyList, source, sink
+from graphs import Graph, Node, Edge, AdjacencyList
 
 
 # ==============================
@@ -37,7 +37,7 @@ def find_augmenting_path(
 
     while queue:
         u = queue.popleft()
-        if u == sink:
+        if u == graph.sink:
             break
 
         # ==============================
@@ -67,7 +67,7 @@ def find_augmenting_path(
                 queue.append(v)
 
     # No augmenting path exists
-    if sink not in visited:
+    if graph.sink not in visited:
         return None
 
     # ==============================
@@ -75,7 +75,7 @@ def find_augmenting_path(
     # ==============================
 
     path = []
-    v = sink
+    v = graph.sink
 
     while v != source:
         u, forward = parent[v]
@@ -165,6 +165,8 @@ def find_max_flow(
 
 def main():
     # Create nodes
+    source = Node('s')
+    sink = Node('t')
     a = Node("A")
     b = Node("B")
 
@@ -208,7 +210,7 @@ def main():
 
     # Verify flow conservation
     for u in graph.nodes():
-        if u == source or u == sink:
+        if u == graph.source or u == graph.sink:
             continue
 
         incoming_flow = sum(
@@ -227,20 +229,20 @@ def main():
 
     # Verify source net flow
     source_flow = sum(
-        graph[source, v].flow
-        for v in graph[source, Node]
+        graph[graph.source, v].flow
+        for v in graph[graph.source, Node]
     ) - sum(
-        graph[v, source].flow
-        for v in graph[Node, source]
+        graph[v, graph.source].flow
+        for v in graph[Node, graph.source]
     )
 
     # Verify sink net flow
     sink_flow = sum(
-        graph[v, sink].flow
-        for v in graph[Node, sink]
+        graph[v, graph.sink].flow
+        for v in graph[Node, graph.sink]
     ) - sum(
-        graph[sink, v].flow
-        for v in graph[sink, Node]
+        graph[graph.sink, v].flow
+        for v in graph[graph.sink, Node]
     )
 
     assert source_flow == max_flow
