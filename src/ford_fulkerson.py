@@ -29,12 +29,15 @@ def build_res_graph(graph: Graph):
             res_graph[u].append([v, edge.capacity - edge.flow, j, edge])
             #reverse edge
             res_graph[v].append([u, 0, i, None])
-            
+
     return res_graph
 
-def ford_fulkerson(graph: Graph, s: Node = source, t: Node = sink):
+def find_max_flow(graph: Graph, s: Node | None = None, t: Node | None = None):
+    if not s: s = graph.source
+    if not t: t = graph.sink
+
     nodes = graph.nodes()
-    
+
     if s is None or t is None:
         return None
     if s == t:
@@ -44,7 +47,7 @@ def ford_fulkerson(graph: Graph, s: Node = source, t: Node = sink):
     path = {}
     res_graph = build_res_graph(graph)
 
-    while BFS(res_graph, source, sink, path):
+    while BFS(res_graph, s, t, path):
         # the Bottleneck number, starts high to ensure the minimum is chosen
         bottleneck = float("inf")
         # we are tracing the path the BFS gave us backwards
@@ -53,9 +56,9 @@ def ford_fulkerson(graph: Graph, s: Node = source, t: Node = sink):
             u,i = path[v]
             bottleneck = min(bottleneck, res_graph[u][i][1])
             v = u
-        # update edges    
+        # update edges
         v = t
-        while v != source:
+        while v != s:
             u, i = path[v]
             g_entry = res_graph[u][i]
             g_entry[1] -= bottleneck
@@ -69,7 +72,7 @@ def ford_fulkerson(graph: Graph, s: Node = source, t: Node = sink):
             for v, remainder, _, edge in res_graph[u]:
                 if edge is not None:
                     edge.flow = edge.capacity - remainder
-                    
+
     return max_flow
 
 
@@ -97,5 +100,5 @@ if __name__ == "__main__":
     G = generate_bipartite(10, 10, 1, 3)
     # G = generate_random(8, .7, 1, 10)
     print(G)
-    print(ford_fulkerson(G, source, sink))
+    print(find_max_flow(G))
     print("================== NEW GRAPH ==============", G)

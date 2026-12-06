@@ -2,6 +2,7 @@ import copy
 
 import graphs
 import scaling_fulkerson
+import ford_fulkerson
 
 graph_class_map = {
     "list":   graphs.AdjacencyList,
@@ -15,6 +16,7 @@ graph_generation_set = {
 }
 algos = [
     ("scaling fulkerson", scaling_fulkerson.find_max_flow),
+    ("ford fulkerson", ford_fulkerson.find_max_flow),
 ]
 
 def main():
