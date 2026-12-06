@@ -1,95 +1,101 @@
-from model.GraphFactory import GraphFactory
-from model.graph import Graphh
+from graphs import *
 from collections import deque
 
+import random
+random.seed(42)
 
-def convert_graph(g) -> Graphh:
-    graph = Graphh()
-    for (u,v), capacity in g.weights.items():
-        graph.add_edge(u, v, capacity)
-    return graph
+def build_res_graph(graph: Graph):
+    """
+    A function to create a residual graph from the given graph
+    maps nodes to a list of edges
+    entry -> [Neighbor, remaining capacity, reverse edge index, Starting edge]
+    """
+    res_graph = {node: [] for node in graph.nodes()}
 
-# Build the residual graph res_graph // hard coded rn
-# implement to turn a graph into a residual graph
-# node -> list of edges, each edge has (neighbor, remaining capcacity, index of reverse edge)
-def build_res_graph(graph: Graphh):
-    res_graph = {node: [] for node in graph.adj}
-
-    for u in graph.adj:
-        for edge in graph.adj[u]:
-            if edge.u != u:
-                continue
-            v = edge.v
+    #iterate over edges in the graph
+    for u in graph.nodes():
+        #iterate through all nodes with an edge starting in u
+        for v in graph[u, Node]:
             if u == v:
+                continue
+            edge = graph[u,v]
+            if edge is None:
                 continue
 
             i = len(res_graph[u])
             j = len(res_graph[v])
 
-            res_graph[u].append([v, edge.capacity, j])
-            res_graph[v].append([u, 0, i])
+            #forward edge
+            res_graph[u].append([v, edge.capacity - edge.flow, j, edge])
+            #reverse edge
+            res_graph[v].append([u, 0, i, None])
             
     return res_graph
 
-def ford_fulkerson(graph: Graphhi, source, sink):
-    if source is None or sink is None:
+def ford_fulkerson(graph: Graph, s: Node = source, t: Node = sink):
+    nodes = graph.nodes()
+    
+    if s is None or t is None:
         return None
-    if source == sink:
+    if s == t:
         return None
-    if source not in graph.adj or sink not in graph.adj:
-        return None
+
     max_flow = 0
     path = {}
     res_graph = build_res_graph(graph)
 
     while BFS(res_graph, source, sink, path):
-        # this is just a high number to start
-        path_flow = 100000
-
-       # we are tracing the path the BFS gave us backwards
-        v = sink
-        while v != source:
+        # the Bottleneck number, starts high to ensure the minimum is chosen
+        bottleneck = float("inf")
+        # we are tracing the path the BFS gave us backwards
+        v = t
+        while v != s:
             u,i = path[v]
-            path_flow = min(path_flow, res_graph[u][i][1])
+            bottleneck = min(bottleneck, res_graph[u][i][1])
             v = u
-    # update edges    
-        v = sink
+        # update edges    
+        v = t
         while v != source:
             u, i = path[v]
-            edge = res_graph[u][i]
-            edge[1] -= path_flow
-            res_graph[v][edge[2]][1] += path_flow
+            g_entry = res_graph[u][i]
+            g_entry[1] -= bottleneck
+            res_graph[v][g_entry[2]][1] += bottleneck
             v = u
 
-        max_flow += path_flow
-        
+        max_flow += bottleneck
+
+        #update the flow
+        for u in res_graph:
+            for v, remainder, _, edge in res_graph[u]:
+                if edge is not None:
+                    edge.flow = edge.capacity - remainder
+                    
     return max_flow
 
 
 
-def BFS(res_graph, source, sink, path):
-    marked = {source}
-    queue = deque([source])
+def BFS(res_graph, s, t, path):
+    marked = {s}
+    queue = deque([s])
     path.clear()
 
     while queue:
         u = queue.popleft()
 
-        for i in range(len(res_graph[u])):
-            v, capacity, _ = res_graph[u][i]
+        for i, g_entry in enumerate(res_graph[u]):
+            v, capacity = g_entry[0], g_entry[1]
             if v not in marked and capacity > 0:
                 marked.add(v)
                 path[v] = (u,i)
-                if v == sink:
+                if v == t:
                     return True
                 queue.append(v)
 
     return False
 
 if __name__ == "__main__":
-    max_weight = 20
-    num_vertices = 4
-    G = GraphFactory.random_graph(num_vertices, .7, max_weight)
+    G = generate_bipartite(10, 10, 1, 3)
+    # G = generate_random(8, .7, 1, 10)
     print(G)
-    graph = convert_graph(G)
-    print(ford_fulkerson(graph, G.source, G.sink))
+    print(ford_fulkerson(G, source, sink))
+    print("================== NEW GRAPH ==============", G)
