@@ -11,8 +11,32 @@ notation is: edges are (u, v) where an edge goes from u to v
 
 import math
 import random
+from dataclasses import dataclass
+from typing import Protocol
 
-from metrics import Metrics
+@dataclass
+class Metrics:
+    # Total number of augmenting path search attempts
+    path_searches: int = 0
+
+    edge_lookups: int = 0
+    node_edges_out_lookups: int = 0
+    node_edges_in_lookups: int = 0
+    edge_modifications: int = 0
+    edge_creations: int = 0
+    edge_deletions: int = 0
+
+    def __str__(self):
+        return \
+f"""
+path_searches: {self.path_searches}
+edge_lookups: {self.edge_lookups}
+node_edges_out_lookups: {self.node_edges_out_lookups}
+node_edges_in_lookups: {self.node_edges_in_lookups}
+edge_modifications: {self.edge_modifications}
+edge_creations: {self.edge_creations}
+edge_deletions: {self.edge_deletions}
+"""
 
 class Node:
     name: str
@@ -59,8 +83,6 @@ class Edge:
 
     def __str__(self):
         return f"capacity: {self.capacity}, flow: {self.flow}"
-
-from typing import Protocol
 
 class Graph(Protocol):
     source: Node
@@ -172,10 +194,12 @@ class AdjacencyList(Graph):
 
         # graph[u, Node]
         if type(fst) is Node and snd is Node:
+            self.metrics.node_edges_out_lookups += 1
             return set(self.list[fst])
 
         # graph[Node, v]
         elif fst is Node and type(snd) is Node:
+            self.metrics.node_edges_in_lookups += 1
             nodes = set()
             for node in self.nodes():
                 if snd in self.list[node]:
@@ -184,6 +208,7 @@ class AdjacencyList(Graph):
 
         # graph[u, v]
         elif type(fst) is Node and type(snd) is Node:
+            self.metrics.edge_lookups += 1
             if snd in self.list[fst]:
                 return self.list[fst][snd]
             else: return None
@@ -201,7 +226,21 @@ class AdjacencyList(Graph):
             if fst == snd:
                 raise IndexError(f"No self edges allowed!")
 
-            self.list[fst][snd] = value
+
+            if snd in self.list[fst] and value:
+                # Edit edge
+                self.metrics.edge_modifications += 1
+                self.list[fst][snd] = value
+            elif snd in self.list[fst] and not value:
+                # delete the edge instead of setting to None
+                self.metrics.edge_deletions += 1
+                del self.list[fst][snd]
+            elif value:
+                # create the edge
+                self.metrics.edge_creations += 1
+                self.list[fst][snd] = value
+            else:
+                pass # No edge before; no edge now
         else:
             raise IndexError(f"Invalid index {type(subscript)} {subscript}")
 
@@ -213,6 +252,7 @@ class AdjacencyList(Graph):
             if type(snd) != Node:
                 raise IndexError(f"Second tuple elment is not a Node! {type(snd)} {subscript}")
 
+            self.metrics.edge_deletions += 1
             del self.list[fst][snd]
         else:
             raise IndexError(f"Invalid index {type(subscript)} {subscript}")
@@ -285,6 +325,7 @@ class AdjacencyMatrix(Graph):
 
         # graph[u, Node]
         if type(fst) is Node and snd is Node:
+            self.metrics.node_edges_out_lookups += 1
             row_idx = self.node_list.index(fst)
 
             sets = zip(self.node_list,
@@ -298,6 +339,7 @@ class AdjacencyMatrix(Graph):
 
         # graph[Node, v]
         elif fst is Node and type(snd) is Node:
+            self.metrics.node_edges_in_lookups += 1
             col_idx = self.node_list.index(snd)
 
             sets = zip(self.node_list,
@@ -311,6 +353,7 @@ class AdjacencyMatrix(Graph):
 
         # graph[u, v]
         elif type(fst) is Node and type(snd) is Node:
+            self.metrics.edge_lookups += 1
             row_idx = self.node_list.index(fst)
             col_idx = self.node_list.index(snd)
 
@@ -332,6 +375,19 @@ class AdjacencyMatrix(Graph):
             row_idx = self.node_list.index(fst)
             col_idx = self.node_list.index(snd)
 
+            old = self.matrix[row_len * row_idx + col_idx]
+
+            if old and value:
+                # Edit edge
+                self.metrics.edge_modifications += 1
+            elif old and not value:
+                # delete the edge instead of setting to None
+                self.metrics.edge_deletions += 1
+            elif not old and value:
+                self.metrics.edge_creations += 1
+            else:
+                pass # not edge before; no edge now
+
             self.matrix[row_len * row_idx + col_idx] = value
         else:
             raise IndexError(f"Invalid index")
@@ -349,6 +405,7 @@ class AdjacencyMatrix(Graph):
 
             col_idx = self.node_list.index(snd)
 
+            self.metrics.edge_deletions += 1
             self.matrix[row_len * row_idx + col_idx] = None
         else:
             raise IndexError("Invalid index")
