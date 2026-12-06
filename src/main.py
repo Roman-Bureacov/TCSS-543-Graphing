@@ -2,12 +2,22 @@ import graphs
 import scaling_fulkerson
 import copy
 
+graph_class_map = {
+    "list":   graphs.AdjacencyList,
+    "matrix": graphs.AdjacencyMatrix
+}
+graph_generation_set = {
+    "random",
+    "mesh",
+    "bipartite",
+    "import",
+}
+algos = [
+    ("scaling fulkerson", scaling_fulkerson.find_max_flow)
+]
+
 def main():
     graph_class = None
-    graph_class_map = {
-        "list":   graphs.AdjacencyList,
-        "matrix": graphs.AdjacencyMatrix
-    }
     while not graph_class:
         print("Types: " + ', '.join(graph_class_map.keys()))
         graph_type_input = input("Select graph type: ")
@@ -21,12 +31,6 @@ def main():
     # Generate graph
 
     graph_generation = None
-    graph_generation_set = {
-        "random",
-        "mesh",
-        "bipartite",
-        "import",
-    }
     while not graph_generation:
         print("Types: " + ', '.join(graph_generation_set))
         graph_generation_input = input("Select graph generation method: ")
@@ -110,10 +114,6 @@ def main():
     print(graph)
 
     # Run algoritms on provided graph
-
-    algos = [
-        ("scaling fulkerson", scaling_fulkerson.find_max_flow)
-    ]
 
     for (name, find_max_flow) in algos:
         # copy the graph so that the algorithm can mess with the edge values
