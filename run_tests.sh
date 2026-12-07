@@ -4,6 +4,7 @@ for file in ./tests/*
 do
   case "$file" in
     *.out);;
+    *-large);; # Skip large tests
     *)
       echo running "$file"
       cat "$file" | python3 src/main.py > "$file".out

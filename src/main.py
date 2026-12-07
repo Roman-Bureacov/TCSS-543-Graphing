@@ -1,5 +1,5 @@
 import copy
-from time import perf_counter
+from time import perf_counter_ns
 
 import graphs
 import scaling_fulkerson
@@ -109,7 +109,7 @@ def input_options(graph_class = graphs.AdjacencyList):
     print(graph)
     return graph
 
-def run_tests(graph, should_print = False):
+def run_tests(graph):
     # Run algoritms on provided graph
 
     flows = []
@@ -118,13 +118,12 @@ def run_tests(graph, should_print = False):
         graph_copy = copy.deepcopy(graph)
         graph_copy.metrics = graphs.Metrics()
 
-        start = perf_counter()
+        start = perf_counter_ns()
         max_flow = find_max_flow(graph_copy, graph_copy.source, graph_copy.sink)
-        runtime = (perf_counter() - start) * 1000
+        runtime = (perf_counter_ns() - start) / 1000_000
 
-        if should_print:
-            print(f"{name}:", graph_copy.metrics)
-            print(f"max flow:", max_flow)
+        print(f"{name}:", graph_copy.metrics)
+        print(f"max flow:", max_flow)
 
         flows.append((name, max_flow, runtime))
 
@@ -144,7 +143,7 @@ if __name__ == '__main__':
     passed = True
     for (backing, graph_class) in graph_class_map:
         graph = graphs.copy_graph(graph_base, graph_class)
-        this_passed, this_flows = run_tests(graph, should_print=True)
+        this_passed, this_flows = run_tests(graph)
         passed = passed and this_passed
 
         flows[backing].extend(this_flows)
@@ -159,7 +158,7 @@ if __name__ == '__main__':
             divergent = True
 
     print()
-    if divergent: print(f"GRAPH BACKEND DIVERGED ALGORITHMS!")
+    if divergent: print("GRAPH BACKEND DIVERGED ALGORITHMS!")
 
     if not passed or divergent:
         print("Failed to pass!")
