@@ -5,10 +5,10 @@ import graphs
 import scaling_fulkerson
 import ford_fulkerson
 
-graph_class_map = {
-    "list":   graphs.AdjacencyList,
-    "matrix": graphs.AdjacencyMatrix
-}
+graph_class_map = [
+    ("list",   graphs.AdjacencyList),
+    ("matrix", graphs.AdjacencyMatrix),
+]
 graph_generation_set = {
     "random",
     "mesh",
@@ -20,18 +20,7 @@ algos = [
     ("ford fulkerson", ford_fulkerson.find_max_flow),
 ]
 
-def main():
-    graph_class = None
-    while not graph_class:
-        print("Types: " + ', '.join(graph_class_map.keys()))
-        graph_type_input = input("Select graph type: ")
-        print()
-
-        if graph_type_input in graph_class_map:
-            graph_class = graph_class_map[graph_type_input]
-        else:
-            print("Invalid graph type")
-
+def input_options(graph_class = graphs.AdjacencyList):
     # Generate graph
 
     graph_generation = None
@@ -115,8 +104,12 @@ def main():
         print(f"Graph generation method {graph_generation} is not implemented")
         raise NotImplementedError
 
+    print()
+    print("Graph:")
     print(graph)
+    return graph
 
+def run_tests(graph, should_print = False):
     # Run algoritms on provided graph
 
     flows = []
@@ -129,20 +122,44 @@ def main():
         max_flow = find_max_flow(graph_copy, graph_copy.source, graph_copy.sink)
         runtime = (perf_counter() - start) * 1000
 
-        print()
-        print(f"{name}:")
-        print(graph_copy)
-        print(graph_copy.metrics)
-        print(f"max flow:", max_flow)
+        if should_print:
+            print(f"{name}:", graph_copy.metrics)
+            print(f"max flow:", max_flow)
+            print()
 
         flows.append((name, max_flow, runtime))
 
-    print()
-    print('\n'.join(f"{name}: {flow} in {runtime}ms" for (name, flow, runtime) in flows))
+    if should_print:
+        print()
+        print('\n'.join(f"{name}: {flow} flow in {runtime}ms" for (name, flow, runtime) in flows))
 
     if len(set(flow for (_, flow, _) in flows)) != 1:
         print(f"DIVERGENT FLOWS!")
-        exit(1)
+        return False, flows
+
+    return True, flows
 
 if __name__ == '__main__':
-    main()
+    graph_base = input_options()
+
+    flows = {backing: [] for (backing, _) in graph_class_map}
+    passed = True
+    first = True
+    for (backing, graph_class) in graph_class_map:
+        graph = graphs.copy_graph(graph_base, graph_class)
+        this_passed, this_flows = run_tests(graph, should_print=first)
+        passed = passed and this_passed
+
+        for (_, flow, time) in this_flows:
+            flows[backing].append((flow, time))
+        first = False
+
+    for backing in flows:
+        if len(set(f for (f, _) in flows[backing])) != 1:
+            print(f"GRAPH BACKEND DIVERGED ALGORITHMS!")
+            passed = False
+
+    if not passed:
+        print("Failed to pass!")
+        exit(1)
+
