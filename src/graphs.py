@@ -771,3 +771,13 @@ def import_graph(
 
     return graph
 
+def copy_graph(input: Graph, output_class: type[Node]):
+    graph = output_class(input.nodes())
+
+    for from_node in input.nodes():
+        for to_node in input.nodes():
+            edge = input[from_node, to_node]
+            if edge: graph[from_node, to_node] = edge
+
+    return graph
+
