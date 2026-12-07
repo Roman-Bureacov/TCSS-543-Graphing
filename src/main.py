@@ -125,13 +125,11 @@ def run_tests(graph, should_print = False):
         if should_print:
             print(f"{name}:", graph_copy.metrics)
             print(f"max flow:", max_flow)
-            print()
 
         flows.append((name, max_flow, runtime))
 
-    if should_print:
+        print(f"{name} took {runtime:.07}ms")
         print()
-        print('\n'.join(f"{name}: {flow} flow in {runtime}ms" for (name, flow, runtime) in flows))
 
     if len(set(flow for (_, flow, _) in flows)) != 1:
         print(f"DIVERGENT FLOWS!")
@@ -144,22 +142,26 @@ if __name__ == '__main__':
 
     flows = {backing: [] for (backing, _) in graph_class_map}
     passed = True
-    first = True
     for (backing, graph_class) in graph_class_map:
         graph = graphs.copy_graph(graph_base, graph_class)
-        this_passed, this_flows = run_tests(graph, should_print=first)
+        this_passed, this_flows = run_tests(graph, should_print=True)
         passed = passed and this_passed
 
-        for (_, flow, time) in this_flows:
-            flows[backing].append((flow, time))
-        first = False
+        flows[backing].extend(this_flows)
 
+    print()
+    divergent = False
     for backing in flows:
-        if len(set(f for (f, _) in flows[backing])) != 1:
-            print(f"GRAPH BACKEND DIVERGED ALGORITHMS!")
-            passed = False
+        for (name, flow, time) in flows[backing]:
+            print(f"{name} with {backing} :: {flow} flow in {time:.07}ms")
 
-    if not passed:
+        if len(set(f for (_, f, _) in flows[backing])) != 1:
+            divergent = True
+
+    print()
+    if divergent: print(f"GRAPH BACKEND DIVERGED ALGORITHMS!")
+
+    if not passed or divergent:
         print("Failed to pass!")
         exit(1)
 
