@@ -18,6 +18,10 @@ from typing import Protocol
 class Metrics:
     # Total number of augmenting path search attempts
     path_searches: int = 0
+    successful_path_searches: int = 0
+    # Number of edges examined during path searches
+    edge_examinations: int = 0
+
 
     edge_lookups: int = 0
     node_edges_out_lookups: int = 0
@@ -30,6 +34,8 @@ class Metrics:
         return \
 f"""
 path_searches: {self.path_searches}
+successful_path_searches: {self.successful_path_searches}
+edge_examinations: {self.edge_examinations}
 edge_lookups: {self.edge_lookups}
 node_edges_out_lookups: {self.node_edges_out_lookups}
 node_edges_in_lookups: {self.node_edges_in_lookups}
