@@ -1,8 +1,9 @@
 from collections import deque
-from typing import Literal
-
-SearchMethod = Literal["bfs", "dfs"]
+from collections.abc import Callable
 from graphs import Graph, Node, Edge, AdjacencyList
+from time import perf_counter
+AugmentingPath = list[tuple[Node, Node, bool]]
+SearchFunction = Callable[[Graph, Node, Node, int], AugmentingPath | None]
 
 
 # ==============================
@@ -26,8 +27,8 @@ def find_max_capacity(graph: Graph) -> int:
 # BFS - Find Augmenting Path
 # ==============================
 
-def find_augmenting_path(
-    graph, source: Node, sink: Node, delta: int
+def bfs(
+    graph: Graph, source: Node, sink: Node, delta: int
 ) -> list[tuple[Node, Node, bool]] | None:
 
     if source == sink:
@@ -107,55 +108,76 @@ def reconstruct_path(
 # DFS - Find Augmenting Path
 # ==============================
 
-def residual_neighbors(graph: Graph, u: Node, delta: int):
-    # Examine edges lazily, so DFS can descend immediately.
-    for v in graph[u, Node]:
-        graph.metrics.edge_examinations += 1
-        edge = graph[u, v]
-        if edge.capacity - edge.flow >= delta:
-            yield v, True
-
-    for v in graph[Node, u]:
-        graph.metrics.edge_examinations += 1
-        edge = graph[v, u]
-        if edge.flow >= delta:
-            yield v, False
-
-
-def find_augmenting_path_dfs(
-    graph: Graph, source: Node, sink: Node, delta: int
+def dfs(
+    graph: Graph,
+    source: Node,
+    sink: Node,
+    delta: int
 ) -> list[tuple[Node, Node, bool]] | None:
+
+    graph.metrics.path_searches += 1
+
     if source == sink:
         return None
 
-    graph.metrics.path_searches += 1
+    stack = [source]
     visited = {source}
+
     parent: dict[Node, tuple[Node, bool]] = {}
 
-    # Each stack frame retains its neighbor iterator while descending.
-    stack = [(source, iter(residual_neighbors(graph, source, delta)))]
-
     while stack:
-        u, neighbors = stack[-1]
+
+        u = stack.pop()
 
         if u == sink:
-            graph.metrics.successful_path_searches += 1
-            return reconstruct_path(parent, source, sink)
+            break
 
-        try:
-            v, forward = next(neighbors)
-        except StopIteration:
-            stack.pop()
-            continue
+        # Forward residual edges
+        for v in graph[u, Node]:
 
-        if v in visited:
-            continue
+            graph.metrics.edge_examinations += 1
 
-        visited.add(v)
-        parent[v] = (u, forward)
-        stack.append((v, iter(residual_neighbors(graph, v, delta))))
+            edge = graph[u, v]
+            residual = edge.capacity - edge.flow
 
-    return None
+            if residual >= delta and v not in visited:
+
+                visited.add(v)
+                parent[v] = (u, True)
+                stack.append(v)
+
+        # Backward residual edges
+        for v in graph[Node, u]:
+
+            graph.metrics.edge_examinations += 1
+
+            edge = graph[v, u]
+            residual = edge.flow
+
+            if residual >= delta and v not in visited:
+
+                visited.add(v)
+                parent[v] = (u, False)
+                stack.append(v)
+
+    if sink not in parent:
+        return None
+
+    # Reconstruct augmenting path
+    path = []
+    v = sink
+
+    while v != source:
+
+        u, forward = parent[v]
+        path.append((u, v, forward))
+        v = u
+
+    path.reverse()
+
+    graph.metrics.successful_path_searches += 1
+
+    return path
 
 
 # ==============================
@@ -200,16 +222,22 @@ def augment_flow(
 # ==============================
 
 def find_max_flow(
-    graph: Graph, source: Node | None = None, sink: Node | None = None,
-    search_method: SearchMethod = "dfs"
+    graph: Graph,
+    source: Node | None = None,
+    sink: Node | None = None,
+    search_function: SearchFunction = dfs,
 ) -> int:
-    if search_method == "bfs":
-        search = find_augmenting_path
-    elif search_method == "dfs":
-        search = find_augmenting_path_dfs
-    else:
-        raise ValueError("search_method must be 'bfs' or 'dfs'")
+    """Compute maximum flow using capacity scaling.
 
+    Args:
+        graph: Network flow graph, initially with zero flow.
+        source: Source node; defaults to graph.source.
+        sink: Sink node; defaults to graph.sink.
+        search_function: dfs or bfs to find augmenting paths.
+
+    Returns:
+        Maximum flow value.
+    """
     if not source: source = graph.source
     if not sink: sink = graph.sink
 
@@ -227,7 +255,7 @@ def find_max_flow(
     max_flow = 0
     while delta >= 1:
         while True:
-            path = search(
+            path = search_function(
                 graph, source, sink, delta
             )
             if path is None:
@@ -242,91 +270,130 @@ def find_max_flow(
     return max_flow
 
 def main():
-    # Create nodes
-    source = Node('s')
-    sink = Node('t')
-    a = Node("A")
-    b = Node("B")
 
-    # Initialize graph with a fixed set of nodes
-    graph: Graph = AdjacencyList({source, sink, a, b})
+    search_functions = [
+        ("BFS", bfs),
+        ("DFS", dfs),
+    ]
 
-    # Add directed edges
-    graph[source, a] = Edge(capacity=10, flow=0)
-    graph[source, b] = Edge(capacity=8, flow=0)
-    graph[a, b] = Edge(capacity=3, flow=0)
-    graph[a, sink] = Edge(capacity=7, flow=0)
-    graph[b, sink] = Edge(capacity=10, flow=0)
+    for name, search_function in search_functions:
 
-    # Run Scaling Ford-Fulkerson
-    max_flow = find_max_flow(graph, source, sink)
+        print(f"\n{'=' * 40}")
+        print(f"Scaling Ford-Fulkerson ({name})")
+        print(f"{'=' * 40}")
 
-    print(f"Maximum flow: {max_flow}")
+        # Create nodes
+        source = Node("s")
+        sink = Node("t")
+        a = Node("A")
+        b = Node("B")
 
-    # Print final flow on each original edge
-    for u in graph.nodes():
-        for v in graph[u, Node]:
-            edge = graph[u, v]
+        # Initialize a fresh graph
+        graph: Graph = AdjacencyList({source, sink, a, b})
 
-            print(f"{u} -> {v}: {edge.flow}/{edge.capacity}")
+        # Add directed edges
+        graph[source, a] = Edge(capacity=10, flow=0)
+        graph[source, b] = Edge(capacity=8, flow=0)
+        graph[a, b] = Edge(capacity=3, flow=0)
+        graph[a, sink] = Edge(capacity=7, flow=0)
+        graph[b, sink] = Edge(capacity=10, flow=0)
 
-    # Verify maximum flow
-    expected_flow = 17
 
-    assert max_flow == expected_flow, (
-        f"Expected {expected_flow}, got {max_flow}"
-    )
 
-    # Verify edge capacity constraints
-    for u in graph.nodes():
-        for v in graph[u, Node]:
-            edge = graph[u, v]
+        # Run Scaling Ford-Fulkerson
+        start = perf_counter()
 
-            assert 0 <= edge.flow <= edge.capacity, (
-                f"Invalid flow on edge {u} -> {v}"
+        max_flow = find_max_flow(
+            graph,
+            source,
+            sink,
+            search_function=search_function
+        )
+
+        elapsed = (perf_counter() - start) * 1000
+
+        # Save algorithm metrics before verification
+        edge_examinations = graph.metrics.edge_examinations
+        edge_lookups = graph.metrics.edge_lookups
+        augmentations = graph.metrics.successful_path_searches
+        path_attempts = graph.metrics.path_searches
+
+        print(f"Maximum flow: {max_flow}")
+
+        # Print final flow on each original edge
+        for u in graph.nodes():
+            for v in graph[u, Node]:
+                edge = graph[u, v]
+
+                print(f"{u} -> {v}: {edge.flow}/{edge.capacity}")
+
+        # Verify maximum flow
+        expected_flow = 17
+
+        assert max_flow == expected_flow, (
+            f"Expected {expected_flow}, got {max_flow}"
+        )
+
+        # Verify edge capacity constraints
+        for u in graph.nodes():
+            for v in graph[u, Node]:
+                edge = graph[u, v]
+
+                assert 0 <= edge.flow <= edge.capacity, (
+                    f"Invalid flow on edge {u} -> {v}"
+                )
+
+        # Verify flow conservation
+        for u in graph.nodes():
+
+            if u == source or u == sink:
+                continue
+
+            incoming_flow = sum(
+                graph[v, u].flow
+                for v in graph[Node, u]
             )
 
-    # Verify flow conservation
-    for u in graph.nodes():
-        if u == graph.source or u == sink:
-            continue
+            outgoing_flow = sum(
+                graph[u, v].flow
+                for v in graph[u, Node]
+            )
 
-        incoming_flow = sum(
-            graph[v, u].flow
-            for v in graph[Node, u]
+            assert incoming_flow == outgoing_flow, (
+                f"Flow conservation violated at {u}"
+            )
+
+        # Verify source net flow
+        source_flow = sum(
+            graph[source, v].flow
+            for v in graph[source, Node]
+        ) - sum(
+            graph[v, source].flow
+            for v in graph[Node, source]
         )
 
-        outgoing_flow = sum(
-            graph[u, v].flow
-            for v in graph[u, Node]
+        # Verify sink net flow
+        sink_flow = sum(
+            graph[v, sink].flow
+            for v in graph[Node, sink]
+        ) - sum(
+            graph[sink, v].flow
+            for v in graph[sink, Node]
         )
 
-        assert incoming_flow == outgoing_flow, (
-            f"Flow conservation violated at {u}"
-        )
+        assert source_flow == max_flow
+        assert sink_flow == max_flow
 
-    # Verify source net flow
-    source_flow = sum(
-        graph[graph.source, v].flow
-        for v in graph[graph.source, Node]
-    ) - sum(
-        graph[v, graph.source].flow
-        for v in graph[Node, graph.source]
-    )
+        # Print metrics
+        print(f"\n{name}: All tests passed!")
+        print(f"  Edge examinations: {edge_examinations}")
+        print(f"  Edge lookups: {edge_lookups}")
+        print(f"  Augmentations: {augmentations}")
+        print(f"  Path attempts: {path_attempts}")
+        print(f"  Execution time: {elapsed:.6f} ms")
 
-    # Verify sink net flow
-    sink_flow = sum(
-        graph[v, graph.sink].flow
-        for v in graph[Node, graph.sink]
-    ) - sum(
-        graph[graph.sink, v].flow
-        for v in graph[graph.sink, Node]
-    )
+    print("\nBoth BFS and DFS passed all tests!")
 
-    assert source_flow == max_flow
-    assert sink_flow == max_flow
-
-    print("\nAll tests passed!")
 
 if __name__ == "__main__":
     main()
