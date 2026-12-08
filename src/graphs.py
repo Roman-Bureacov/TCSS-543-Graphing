@@ -78,33 +78,33 @@ class Edge:
     _flow: int
 
     def __init__(self, capacity, flow = 0):
-        self.capacity = capacity
-        self.flow = flow
+        self._capacity = capacity
+        self._flow = flow
 
     def capacity(self):
-        return _capacity
+        return self._capacity
 
     def flow(self):
-        return _flow
+        return self._flow
 
     def remaining_capacity(self):
-        return self.capacity - self.flow
+        return self._capacity - self._flow
 
     def add_flow(self, amount):
         assert amount >= 0, "not enough flow"
         assert amount <= self.remaining_capacity(), "too much flow"
-        self.flow += amount
-        
+        self._flow += amount
+
     def remove_flow(self, amount):
         assert amount >= 0
         assert amount <= self.flow, "you are taking too much"
-        self.flow -= amount
-        
+        self._flow -= amount
+
     def valid(self):
-        return self.capacity >= self.flow >= 0
+        return self._capacity >= self._flow >= 0
 
     def __str__(self):
-        return f"capacity: {self.capacity}, flow: {self.flow}"
+        return f"capacity: {self._capacity}, flow: {self._flow}"
 
 class ResidualEdge:
     """
@@ -116,13 +116,13 @@ class ResidualEdge:
         self._backing_edge = edge
 
     def capacity(self):
-        return self._backing_edge.flow
+        return self._backing_edge._flow
 
     def flow(self):
         return 0
 
     def remaining_capacity(self):
-        return self._backing_edge.flow
+        return self._backing_edge._flow
 
     def add_flow(self, amount):
         self._backing_edge.remove_flow(amount)
@@ -132,7 +132,7 @@ class ResidualEdge:
 
     def valid(self):
         return True
-                
+
     def __str__(self):
         return f"residual capacity: {self.remaining_capacity()}"
 
@@ -217,7 +217,7 @@ class Graph(Protocol):
                edge = self[u, v]
                if isinstance(edge, ResidualEdge):
                    continue
-               self[v,u] = ResidualEdge(edge) 
+               self[v,u] = ResidualEdge(edge)
 
     def remove_residual_edges(self):
         #TODO
