@@ -36,8 +36,40 @@ class Edge:
     def remaining_capacity(self):
         return self.capacity - self.flow
 
+    def add_flow(self, amount):
+        self.flow += amount
+        
+    def remove_flow(self, amount):
+        self.flow -= amount
+
     def __str__(self):
         return f"capacity: {self.capacity}, flow: {self.flow}"
+
+class ResidualEdge:
+    """
+    Data and methods for a residual edge.
+    head: the source, tail: the sink.
+    forward: true if the edge is a forward edge false otherwise.
+    """
+    def __init__(self, edge, tail, head, forward):
+        self.edge = edge
+        self.tail = tail
+        self.head = head
+        self.forward = forward
+
+    def capacity(self):
+        if self.forward:
+            return self.edge.remaining_capacity()
+        return self.edge.flow
+    """
+        Pushes flow along a forward edge and remove flow from a reverse edge
+    """
+    def push_flow(self, flow_val):
+        if self.forward:
+            self.edge.add_flow(flow_val)
+        else:
+            self.edge.remove_flow(flow_val)
+    
 
 from typing import Protocol
 
@@ -79,7 +111,7 @@ class Graph(Protocol):
         [del graph[u, v]] deletes the edge from [u] to [v]
         """
         ...
-
+    
 class AdjacencyList(Graph):
     """A graph represented by an adjacency list
     """
