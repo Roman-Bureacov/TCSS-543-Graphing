@@ -64,7 +64,7 @@ def bfs(
         # ==============================
 
         for v in graph[Node, u]:
-            graph.metrics.edge_examinations += 1 
+            graph.metrics.edge_examinations += 1
             edge = graph[v, u]
             residual = edge.flow
 

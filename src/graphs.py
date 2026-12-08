@@ -74,12 +74,18 @@ class Edge:
     """
     The data stored for a single edge in the graph.
     """
-    capacity: int
-    flow: int
+    _capacity: int
+    _flow: int
 
     def __init__(self, capacity, flow = 0):
         self.capacity = capacity
         self.flow = flow
+
+    def capacity(self):
+        return _capacity
+
+    def flow(self):
+        return _flow
 
     def remaining_capacity(self):
         return self.capacity - self.flow
@@ -89,6 +95,33 @@ class Edge:
 
     def __str__(self):
         return f"capacity: {self.capacity}, flow: {self.flow}"
+
+class ResidualEdge:
+    """
+    The data stored for a single edge in the graph.
+    """
+    _backing_edge: Edge
+
+    def __init__(self, edge: Edge):
+
+    def capacity(self):
+        #TODO
+        pass
+
+    def flow(self):
+        #TODO
+        pass
+
+    def remaining_capacity(self):
+        #TODO
+        pass
+
+    def valid(self):
+        #TODO
+        pass
+
+    def __str__(self):
+        return f"residual capacity: {self.capacity}"
 
 class Graph(Protocol):
     source: Node
@@ -164,6 +197,13 @@ class Graph(Protocol):
                 if not edge.valid():
                     return False
         return True
+
+    def add_residual_edges(self):
+        pass
+
+    def remove_residual_edges(self):
+        pass
+
 
 class AdjacencyList(Graph):
     """A graph represented by an adjacency list
