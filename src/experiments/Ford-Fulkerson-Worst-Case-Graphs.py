@@ -48,7 +48,8 @@ def main():
             flow = find_max_flow(
                 graph,
                 graph.source,
-                graph.sink
+                graph.sink,
+                search_function=scaling_fulkerson.bfs
             )
 
             elapsed = (perf_counter() - start) * 1000
@@ -57,6 +58,7 @@ def main():
             print(f"{name}:")
             print(f"  Maximum flow: {flow}")
             print(f"  Edge examinations: {graph.metrics.edge_examinations}")
+            print(f"  Edge Lookups: {graph.metrics.edge_lookups}")
             print(f"  Augmentations: {graph.metrics.successful_path_searches}")
             print(f"  Path attempts: {graph.metrics.path_searches}")
             print(f"  Time: {elapsed:.6f} ms")
