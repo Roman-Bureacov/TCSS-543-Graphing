@@ -90,6 +90,15 @@ class Edge:
     def remaining_capacity(self):
         return self.capacity - self.flow
 
+    def add_flow(self, amount):
+        assert amount >= 0, "not enough flow"
+        assert amount <= self.remaining_capacity(), "too much flow"
+        self.flow += amount
+        
+    def remove_flow(self, amount):
+        assert amount > self.remaining_capacity(), "you are taking too much"
+        self.flow -= amount
+        
     def valid(self):
         return self.capacity >= self.flow >= 0
 
@@ -103,25 +112,28 @@ class ResidualEdge:
     _backing_edge: Edge
 
     def __init__(self, edge: Edge):
+        self._backing_edge = edge
 
     def capacity(self):
-        #TODO
-        pass
+        return self._backing_edge.flow
 
     def flow(self):
-        #TODO
-        pass
+        return 0
 
     def remaining_capacity(self):
-        #TODO
-        pass
+        return self._backing_edge.flow
+
+    def add_flow(self, amount):
+        self._backing_edge.remove_flow(amount)
+
+    def remove_flow(self, amount):
+        raise ValueError("Can't do that here")
 
     def valid(self):
-        #TODO
-        pass
-
+        return True
+                
     def __str__(self):
-        return f"residual capacity: {self.capacity}"
+        return f"residual capacity: {self.remaining_capacity()}"
 
 class Graph(Protocol):
     source: Node
@@ -199,9 +211,17 @@ class Graph(Protocol):
         return True
 
     def add_residual_edges(self):
-        pass
+        base_edges = []
+        for node in self_
+        for u in self.nodes():
+           for v in self[u, Node]:
+               edge = self[u, v]
+               if isinstance(edge, ResidualEdge):
+                   continue
+               self[v,u] = ResidualEdge(edge) 
 
     def remove_residual_edges(self):
+        #TODO
         pass
 
 
