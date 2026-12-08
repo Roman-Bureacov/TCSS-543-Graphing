@@ -1,4 +1,7 @@
 from collections import deque
+from typing import Literal
+
+SearchMethod = Literal["bfs", "dfs"]
 from graphs import Graph, Node, Edge, AdjacencyList
 
 
@@ -38,7 +41,7 @@ def find_augmenting_path(
 
     while queue:
         u = queue.popleft()
-        if u == graph.sink:
+        if u == sink:
             break
 
         # ==============================
@@ -46,6 +49,7 @@ def find_augmenting_path(
         # ==============================
 
         for v in graph[u, Node]:
+            graph.metrics.edge_examinations += 1
             edge = graph[u, v]
             residual = edge.capacity - edge.flow
 
@@ -59,6 +63,7 @@ def find_augmenting_path(
         # ==============================
 
         for v in graph[Node, u]:
+            graph.metrics.edge_examinations += 1 
             edge = graph[v, u]
             residual = edge.flow
 
@@ -68,15 +73,21 @@ def find_augmenting_path(
                 queue.append(v)
 
     # No augmenting path exists
-    if graph.sink not in visited:
+    if sink not in visited:
         return None
 
     # ==============================
     # Reconstruct Augmenting Path
     # ==============================
+    graph.metrics.successful_path_searches += 1
+    return reconstruct_path(parent, source, sink)
 
+
+def reconstruct_path(
+    parent: dict[Node, tuple[Node, bool]], source: Node, sink: Node
+) -> list[tuple[Node, Node, bool]]:
     path = []
-    v = graph.sink
+    v = sink
 
     while v != source:
         u, forward = parent[v]
@@ -91,6 +102,61 @@ def find_augmenting_path(
     path.reverse()
 
     return path
+
+# ==============================
+# DFS - Find Augmenting Path
+# ==============================
+
+def residual_neighbors(graph: Graph, u: Node, delta: int):
+    # Examine edges lazily, so DFS can descend immediately.
+    for v in graph[u, Node]:
+        graph.metrics.edge_examinations += 1
+        edge = graph[u, v]
+        if edge.capacity - edge.flow >= delta:
+            yield v, True
+
+    for v in graph[Node, u]:
+        graph.metrics.edge_examinations += 1
+        edge = graph[v, u]
+        if edge.flow >= delta:
+            yield v, False
+
+
+def find_augmenting_path_dfs(
+    graph: Graph, source: Node, sink: Node, delta: int
+) -> list[tuple[Node, Node, bool]] | None:
+    if source == sink:
+        return None
+
+    graph.metrics.path_searches += 1
+    visited = {source}
+    parent: dict[Node, tuple[Node, bool]] = {}
+
+    # Each stack frame retains its neighbor iterator while descending.
+    stack = [(source, iter(residual_neighbors(graph, source, delta)))]
+
+    while stack:
+        u, neighbors = stack[-1]
+
+        if u == sink:
+            graph.metrics.successful_path_searches += 1
+            return reconstruct_path(parent, source, sink)
+
+        try:
+            v, forward = next(neighbors)
+        except StopIteration:
+            stack.pop()
+            continue
+
+        if v in visited:
+            continue
+
+        visited.add(v)
+        parent[v] = (u, forward)
+        stack.append((v, iter(residual_neighbors(graph, v, delta))))
+
+    return None
+
 
 # ==============================
 # Find Bottleneck
@@ -134,8 +200,16 @@ def augment_flow(
 # ==============================
 
 def find_max_flow(
-    graph: Graph, source: Node | None = None, sink: Node | None = None
+    graph: Graph, source: Node | None = None, sink: Node | None = None,
+    search_method: SearchMethod = "dfs"
 ) -> int:
+    if search_method == "bfs":
+        search = find_augmenting_path
+    elif search_method == "dfs":
+        search = find_augmenting_path_dfs
+    else:
+        raise ValueError("search_method must be 'bfs' or 'dfs'")
+
     if not source: source = graph.source
     if not sink: sink = graph.sink
 
@@ -153,7 +227,7 @@ def find_max_flow(
     max_flow = 0
     while delta >= 1:
         while True:
-            path = find_augmenting_path(
+            path = search(
                 graph, source, sink, delta
             )
             if path is None:
@@ -214,7 +288,7 @@ def main():
 
     # Verify flow conservation
     for u in graph.nodes():
-        if u == graph.source or u == graph.sink:
+        if u == graph.source or u == sink:
             continue
 
         incoming_flow = sum(
