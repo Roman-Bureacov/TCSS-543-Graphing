@@ -45,7 +45,7 @@ def reverse_path(path, s, t):
     aug_path = []
     v = t
     while v != s:
-        re = parent[v]
+        re = path[v]
         path.append(re)
         v = re.tail
     path.reverse()
