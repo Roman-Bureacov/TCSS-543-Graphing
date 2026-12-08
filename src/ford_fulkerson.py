@@ -1,100 +1,86 @@
 from graphs import *
 from collections import deque
 
-import random
-random.seed(42)
-
-def build_res_graph(graph: Graph):
-    """
-    A function to create a residual graph from the given graph
-    maps nodes to a list of edges
-    entry -> [Neighbor, remaining capacity, reverse edge index, Starting edge]
-    """
-    res_graph = {node: [] for node in graph.nodes()}
-
-    #iterate over edges in the graph
-    for u in graph.nodes():
-        #iterate through all nodes with an edge starting in u
-        for v in graph[u, Node]:
-            if u == v:
-                continue
-            edge = graph[u,v]
-            if edge is None:
-                continue
-
-            i = len(res_graph[u])
-            j = len(res_graph[v])
-
-            #forward edge
-            res_graph[u].append([v, edge.capacity - edge.flow, j, edge])
-            #reverse edge
-            res_graph[v].append([u, 0, i, None])
-
-    return res_graph
-
-def find_max_flow(graph: Graph, s: Node | None = None, t: Node | None = None):
+def find_max_flow(graph: Graph, s: Node | None = None, t: Node | None = None, path_finder=None):
     if not s: s = graph.source
     if not t: t = graph.sink
 
     nodes = graph.nodes()
-
+    #CHANGE THIS TO DFS
+    if path_finder is None:
+        path_finder = BFS
+        
     if s is None or t is None:
         return None
     if s == t:
         return None
 
+    graph.add_residual_edges()
     max_flow = 0
-    path = {}
-    res_graph = build_res_graph(graph)
 
-    while BFS(res_graph, s, t, path):
-        # the Bottleneck number, starts high to ensure the minimum is chosen
-        bottleneck = float("inf")
-        # we are tracing the path the BFS gave us backwards
-        v = t
-        while v != s:
-            u,i = path[v]
-            bottleneck = min(bottleneck, res_graph[u][i][1])
-            v = u
-        # update edges
-        v = t
-        while v != s:
-            u, i = path[v]
-            g_entry = res_graph[u][i]
-            g_entry[1] -= bottleneck
-            res_graph[v][g_entry[2]][1] += bottleneck
-            v = u
+    while True:
+        parent = path_finder(graph, s, t)
+        if parent is None:
+            break
 
+        path = reverse_path(parent, s, t)
+        bottleneck = find_bottleneck(graph, path)
+
+        for u, v in path:
+            graph[u, v].add_flow(bottleneck)
         max_flow += bottleneck
-
-        #update the flow
-        for u in res_graph:
-            for v, remainder, _, edge in res_graph[u]:
-                if edge is not None:
-                    edge.flow = edge.capacity - remainder
-
+        
     return max_flow
 
+def DFS(graph, s, t):
+    #TODO
+    return 0
 
-
-def BFS(res_graph, s, t, path):
+def BFS(graph, s, t):
+    parent = {}
     marked = {s}
     queue = deque([s])
-    path.clear()
 
     while queue:
         u = queue.popleft()
+        for v in graph[u, Node]:
+            edge = graph[u, v]
+            if v in marked or edge.remaining_capacity() <= 0:
+                continue
 
-        for i, g_entry in enumerate(res_graph[u]):
-            v, capacity = g_entry[0], g_entry[1]
-            if v not in marked and capacity > 0:
-                marked.add(v)
-                path[v] = (u,i)
-                if v == t:
-                    return True
-                queue.append(v)
+            marked.add(v)
+            parent[v] = u
+            if v == t:
+                return parent
+            queue.append(v)
+            
+    return None
 
-    return False
+def reverse_path(parent, s ,t):
+    """
+        returns the reversed augmented path
+    """
+    aug_path = []
+    v = t
+    while v != s:
+        u = parent[v]
+        aug_path.append((u,v))
+        v = u
+        
+    aug_path.reverse()
+    return aug_path
+
+
+def find_bottleneck(graph, path):
+    """
+        returns the bottlneck of an augmented path
+    """
+
+    bottleneck = float("inf")
+    for u, v in path:
+        bottleneck = min(bottleneck, graph[u,v].remaining_capacity())
+    print("THE BOTTLNECK IS ", bottleneck)
+    return bottleneck
 
 if __name__ == "__main__":
     G = generate_bipartite(10, 10, 1, 3)

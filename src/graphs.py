@@ -211,8 +211,6 @@ class Graph(Protocol):
         return True
 
     def add_residual_edges(self):
-        base_edges = []
-        for node in self_
         for u in self.nodes():
            for v in self[u, Node]:
                edge = self[u, v]
