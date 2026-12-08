@@ -96,7 +96,8 @@ class Edge:
         self.flow += amount
         
     def remove_flow(self, amount):
-        assert amount > self.remaining_capacity(), "you are taking too much"
+        assert amount >= 0
+        assert amount <= self.flow, "you are taking too much"
         self.flow -= amount
         
     def valid(self):
