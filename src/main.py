@@ -20,6 +20,8 @@ algos = [
     ("ford fulkerson", ford_fulkerson.find_max_flow),
 ]
 
+
+
 def input_options(graph_class = graphs.AdjacencyList):
     # Generate graph
 
