@@ -1,9 +1,6 @@
 from graphs import *
 from collections import deque
 
-import random
-random.seed(42)
-
 def build_res_graph(graph: Graph):
     """
     A function to create a residual graph from the given graph
