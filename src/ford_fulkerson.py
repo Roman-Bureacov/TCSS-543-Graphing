@@ -1,7 +1,7 @@
 from graphs import *
 from collections import deque
 
-def DFS(graph, s, t):
+def DFS(graph, s, t, delta=1):
     parent = {}
     marked = {s}
     stack = [(s, iter(graph[s, Node]))]
@@ -9,7 +9,7 @@ def DFS(graph, s, t):
     while stack:
         u, neighbors = stack[-1]
         for v in neighbors:
-            if v in marked or graph[u, v].remaining_capacity() <= 0:
+            if v in marked or graph[u, v].remaining_capacity() < delta:
                 continue
             marked.add(v)
             parent[v] = u
@@ -19,9 +19,9 @@ def DFS(graph, s, t):
             break
         else:
             stack.pop()               
-    return 
+    return None
 
-def BFS(graph, s, t):
+def BFS(graph, s, t, delta=1):
     parent = {}
     marked = {s}
     queue = deque([s])
@@ -30,7 +30,7 @@ def BFS(graph, s, t):
         u = queue.popleft()
         for v in graph[u, Node]:
             edge = graph[u, v]
-            if v in marked or edge.remaining_capacity() <= 0:
+            if v in marked or edge.remaining_capacity() < delta:
                 continue
 
             marked.add(v)
