@@ -9,6 +9,7 @@ notation is: edges are (u, v) where an edge goes from u to v
 
 """
 
+import copy
 import math
 import random
 from dataclasses import dataclass
@@ -783,7 +784,7 @@ def copy_graph(input: Graph, output_class: type[Node]):
     for from_node in input.nodes():
         for to_node in input.nodes():
             edge = input[from_node, to_node]
-            if edge: graph[from_node, to_node] = edge
+            if edge: graph[from_node, to_node] = copy.deepcopy(edge)
 
     return graph
 
