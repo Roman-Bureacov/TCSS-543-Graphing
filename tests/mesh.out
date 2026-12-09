@@ -1,4 +1,4 @@
-Types: bipartite, random, import, mesh
+Types: import, bipartite, mesh, random
 Select graph generation method: 
 Generation options:
 number of nodes: minimum edge weight: maximum edge weight: aspect: percent source edges: percent sink edges: tringulate?:
@@ -7,44 +7,44 @@ Graph:
 Nodes: n0x0, n0x1, n0x2, n0x3, n1x0, n1x1, n1x2, n1x3, n2x0, n2x1, s, t
 23 Edges:
 (u,	v,	weight)
-s	n0x0	capacity: 2, flow: 0
-s	n1x0	capacity: 3, flow: 0
+s	n0x0	capacity: 10, flow: 0
+s	n1x0	capacity: 4, flow: 0
 s	n0x1	capacity: 8, flow: 0
-n0x0	n1x1	capacity: 1, flow: 0
-n0x1	n0x0	capacity: 4, flow: 0
-n0x1	n0x2	capacity: 3, flow: 0
-n0x1	n1x1	capacity: 10, flow: 0
-n0x1	n1x2	capacity: 2, flow: 0
-n0x2	n0x3	capacity: 2, flow: 0
-n0x2	n1x2	capacity: 6, flow: 0
-n0x2	n1x3	capacity: 4, flow: 0
-n0x3	n1x3	capacity: 1, flow: 0
-n1x0	n0x0	capacity: 9, flow: 0
-n1x0	n2x0	capacity: 10, flow: 0
+n0x0	n1x0	capacity: 4, flow: 0
+n0x0	n1x1	capacity: 7, flow: 0
+n0x1	n0x0	capacity: 2, flow: 0
+n0x1	n0x2	capacity: 8, flow: 0
+n0x1	n1x1	capacity: 5, flow: 0
+n0x1	n1x2	capacity: 8, flow: 0
+n0x2	n0x3	capacity: 7, flow: 0
+n0x2	n1x2	capacity: 10, flow: 0
+n0x2	n1x3	capacity: 6, flow: 0
+n0x3	n1x3	capacity: 5, flow: 0
+n1x0	n2x0	capacity: 2, flow: 0
 n1x0	n1x1	capacity: 2, flow: 0
-n1x0	n2x1	capacity: 3, flow: 0
-n1x1	t	capacity: 9, flow: 0
-n1x2	t	capacity: 9, flow: 0
-n1x2	n1x1	capacity: 9, flow: 0
-n1x2	n1x3	capacity: 3, flow: 0
-n1x3	t	capacity: 8, flow: 0
-n2x0	n2x1	capacity: 3, flow: 0
-n2x1	n1x1	capacity: 7, flow: 0
+n1x0	n2x1	capacity: 9, flow: 0
+n1x1	t	capacity: 4, flow: 0
+n1x1	n1x2	capacity: 6, flow: 0
+n1x2	t	capacity: 1, flow: 0
+n1x3	t	capacity: 10, flow: 0
+n1x3	n1x2	capacity: 4, flow: 0
+n2x1	n1x1	capacity: 10, flow: 0
+n2x1	n2x0	capacity: 10, flow: 0
 
 
 scaling fulkerson: 
 path_searches: 8
 successful_path_searches: 4
-edge_examinations: 134
-edge_lookups: 214
-node_edges_out_lookups: 45
-node_edges_in_lookups: 33
+edge_examinations: 229
+edge_lookups: 303
+node_edges_out_lookups: 69
+node_edges_in_lookups: 57
 edge_modifications: 0
 edge_creations: 0
 edge_deletions: 0
 
-max flow: 12
-scaling fulkerson took 0.440071ms
+max flow: 13
+scaling fulkerson took 0.428697ms
 
 ford fulkerson: 
 path_searches: 0
@@ -57,22 +57,22 @@ edge_modifications: 0
 edge_creations: 0
 edge_deletions: 0
 
-max flow: 12
-ford fulkerson took 0.16556ms
+max flow: 13
+ford fulkerson took 0.127533ms
 
 scaling fulkerson: 
 path_searches: 8
 successful_path_searches: 4
-edge_examinations: 138
-edge_lookups: 218
-node_edges_out_lookups: 47
-node_edges_in_lookups: 35
+edge_examinations: 229
+edge_lookups: 303
+node_edges_out_lookups: 69
+node_edges_in_lookups: 57
 edge_modifications: 0
 edge_creations: 0
 edge_deletions: 0
 
-max flow: 12
-scaling fulkerson took 0.501682ms
+max flow: 13
+scaling fulkerson took 0.481598ms
 
 ford fulkerson: 
 path_searches: 0
@@ -85,12 +85,12 @@ edge_modifications: 0
 edge_creations: 0
 edge_deletions: 0
 
-max flow: 12
-ford fulkerson took 0.16609ms
+max flow: 13
+ford fulkerson took 0.136319ms
 
 
-scaling fulkerson with list :: 12 flow in 0.440071ms
-ford fulkerson with list :: 12 flow in 0.16556ms
-scaling fulkerson with matrix :: 12 flow in 0.501682ms
-ford fulkerson with matrix :: 12 flow in 0.16609ms
+scaling fulkerson with list :: 13 flow in 0.428697ms
+ford fulkerson with list :: 13 flow in 0.127533ms
+scaling fulkerson with matrix :: 13 flow in 0.481598ms
+ford fulkerson with matrix :: 13 flow in 0.136319ms
 

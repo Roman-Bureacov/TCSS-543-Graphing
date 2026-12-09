@@ -23,28 +23,65 @@ def build_res_graph(graph: Graph):
             j = len(res_graph[v])
 
             #forward edge
-            res_graph[u].append([v, edge.capacity - edge.flow, j, edge])
+            res_graph[u].append([v, edge.remaining_capacity(), j, edge])
             #reverse edge
-            res_graph[v].append([u, 0, i, None])
+            res_graph[v].append([u, edge.flow, i, None])
 
     return res_graph
 
-def find_max_flow(graph: Graph, s: Node | None = None, t: Node | None = None):
-    if not s: s = graph.source
-    if not t: t = graph.sink
+def DFS(res_graph, s, t, path, delta=1):
+    marked = {s}
+    stack = [(s, iter(enumerate(res_graph[s])))]
+    path.clear()
 
-    nodes = graph.nodes()
+    while stack:
+        u, entries = stack[-1]
+        for i, entry in entries:
+            v, capacity = entry[0], entry[1]
+            if v in marked or capacity < delta:
+                continue
+            marked.add(v)
+            path[v] = (u,i)
+            if v == t:
+                return True
+            stack.append((v, iter(enumerate(res_graph[v]))))
+            break
+        else:
+            stack.pop()
+    return False
+                
 
-    if s is None or t is None:
-        return None
-    if s == t:
+def BFS(res_graph, s, t, path, delta=1):
+    marked = {s}
+    queue = deque([s])
+    path.clear()
+
+    while queue:
+        u = queue.popleft()
+        for i, entry in enumerate(res_graph[u]):
+            v, capacity = entry[0], entry[1]
+            if v in marked or capacity < delta:
+                continue
+            marked.add(v)
+            path[v] = (u,i)
+            if v == t:
+                return True
+            queue.append(v)
+    return False
+
+
+def find_max_flow(graph: Graph, s: Node | None = None, t: Node | None = None, path_finder=DFS):
+    # nodes = graph.nodes()
+    if s is None: s = graph.source
+    if t is None: t = graph.sink
+    if s is None or t is None or s == t:
         return None
 
     max_flow = 0
     path = {}
     res_graph = build_res_graph(graph)
 
-    while BFS(res_graph, s, t, path):
+    while path_finder(res_graph, s, t, path):
         # the Bottleneck number, starts high to ensure the minimum is chosen
         bottleneck = float("inf")
         # we are tracing the path the BFS gave us backwards
@@ -53,13 +90,14 @@ def find_max_flow(graph: Graph, s: Node | None = None, t: Node | None = None):
             u,i = path[v]
             bottleneck = min(bottleneck, res_graph[u][i][1])
             v = u
+            
         # update edges
         v = t
         while v != s:
             u, i = path[v]
-            g_entry = res_graph[u][i]
-            g_entry[1] -= bottleneck
-            res_graph[v][g_entry[2]][1] += bottleneck
+            entry = res_graph[u][i]
+            entry[1] -= bottleneck
+            res_graph[v][entry[2]][1] += bottleneck
             v = u
 
         max_flow += bottleneck
@@ -74,28 +112,10 @@ def find_max_flow(graph: Graph, s: Node | None = None, t: Node | None = None):
 
 
 
-def BFS(res_graph, s, t, path):
-    marked = {s}
-    queue = deque([s])
-    path.clear()
-
-    while queue:
-        u = queue.popleft()
-
-        for i, g_entry in enumerate(res_graph[u]):
-            v, capacity = g_entry[0], g_entry[1]
-            if v not in marked and capacity > 0:
-                marked.add(v)
-                path[v] = (u,i)
-                if v == t:
-                    return True
-                queue.append(v)
-
-    return False
-
 if __name__ == "__main__":
     G = generate_bipartite(10, 10, 1, 3)
     # G = generate_random(8, .7, 1, 10)
     print(G)
     print(find_max_flow(G))
+    # print(find_max_flow(G, path_finder=DFS))
     print("================== NEW GRAPH ==============", G)
