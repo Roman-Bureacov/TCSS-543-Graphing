@@ -64,7 +64,7 @@ def bfs(
         # ==============================
 
         for v in graph[Node, u]:
-            graph.metrics.edge_examinations += 1 
+            graph.metrics.edge_examinations += 1
             edge = graph[v, u]
             residual = edge.flow
 
@@ -138,6 +138,7 @@ def dfs(
             graph.metrics.edge_examinations += 1
 
             edge = graph[u, v]
+            assert edge != None
             residual = edge.capacity - edge.flow
 
             if residual >= delta and v not in visited:
@@ -152,6 +153,7 @@ def dfs(
             graph.metrics.edge_examinations += 1
 
             edge = graph[v, u]
+            assert edge != None
             residual = edge.flow
 
             if residual >= delta and v not in visited:
@@ -171,6 +173,10 @@ def dfs(
 
         u, forward = parent[v]
         path.append((u, v, forward))
+        if forward:
+            assert graph[u, v] != None
+        else:
+            assert graph[v, u] != None
         v = u
 
     path.reverse()
@@ -189,11 +195,13 @@ def find_bottleneck(
 ) -> int:
     bottleneck = float("inf")
     for u, v, forward in path:
-        edge = graph[u, v]
-
         if forward:
+            edge = graph[u, v]
+            assert edge != None
             residual = edge.capacity - edge.flow
         else:
+            edge = graph[v, u]
+            assert edge != None
             residual = edge.flow
 
         bottleneck = min(bottleneck, residual)
@@ -210,11 +218,11 @@ def augment_flow(
     bottleneck: int
 ) -> None:
     for u, v, forward in path:
-        edge = graph[u, v]
-
         if forward:
+            edge = graph[u, v]
             edge.flow += bottleneck
         else:
+            edge = graph[v, u]
             edge.flow -= bottleneck
 
 # ==============================
