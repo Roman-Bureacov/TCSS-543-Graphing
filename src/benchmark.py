@@ -6,8 +6,19 @@ from pathlib import Path
 from time import perf_counter_ns
 
 from graphs import Node, Edge, Metrics, AdjacencyList, generate_mesh, generate_random
-from main import algos
+import ford_fulkerson as ff
+import scaling_fulkerson as sff
+from main import algos as existing_algos
 from verify import verify
+
+# Explicitly select both path-finding methods; reuse the registered Preflow-Push.
+algos = [
+    ('FF-BFS', lambda g, s, t: ff.find_max_flow(g, s, t, path_finder=ff.BFS)),
+    ('FF-DFS', lambda g, s, t: ff.find_max_flow(g, s, t, path_finder=ff.DFS)),
+    ('SFF-BFS', lambda g, s, t: sff.find_max_flow(g, s, t, search_function=sff.bfs)),
+    ('SFF-DFS', lambda g, s, t: sff.find_max_flow(g, s, t, search_function=sff.dfs)),
+    ('Preflow-Push', dict(existing_algos)['preflow-push']),
+]
 
 
 def generate_structure(topology, size, seed):
@@ -77,6 +88,7 @@ def main():
     count = 0
     order_rng = random.Random(543)
     total = len(inputs) * len(algos)
+    print('Algorithms:', ', '.join(label for label, _ in algos))
     print(f'{len(inputs)} graphs x {len(algos)} algorithms = {total} runs')
     with output.open('w', newline='', encoding='utf-8') as f:
         writer = csv.DictWriter(f, fieldnames=fields)
