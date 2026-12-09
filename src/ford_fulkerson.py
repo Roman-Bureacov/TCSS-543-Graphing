@@ -4,7 +4,7 @@ from collections import deque
 def build_res_graph(graph: Graph):
     """
     A function to create a residual graph from the given flow network
-    The residual graph is stored as a adjacency list, each node maps to a list of entries for each residual edge leaving the node    
+    The residual graph is stored as a adjacency list, each node maps to a list of entries for each residual edge leaving the node
     entry -> [Neighbor, Residual capacity, index of matching edge, Original edge]
 
     Each original edge (u,v) becaomes a pair of residual edges, forward
@@ -32,7 +32,7 @@ def build_res_graph(graph: Graph):
 
     return res_graph
 
-def DFS(res_graph, s, t, path, delta=1):
+def DFS(res_graph, s, t, path, delta=1, metrics=None):
     """
         Iterative depth first search for an augmenting path from the source to the sink
 
@@ -50,6 +50,8 @@ def DFS(res_graph, s, t, path, delta=1):
     while stack:
         u, entries = stack[-1]
         for i, entry in entries:
+            if metrics is not None:
+                metrics.edge_examinations += 1
             v, capacity = entry[0], entry[1]
             if v in marked or capacity < delta:
                 continue
@@ -62,13 +64,13 @@ def DFS(res_graph, s, t, path, delta=1):
         else:
             stack.pop()
     return False
-                
 
-def BFS(res_graph, s, t, path, delta=1):
+
+def BFS(res_graph, s, t, path, delta=1, metrics=None):
     """
         Breadth first search for an augmenting path from the source to the sink
 
-        Finds the path with the fewest number of edges        
+        Finds the path with the fewest number of edges
         Fills path[] with a map: path[v] = (u, i) -> v was reached from node u though the edge at index i in u's residual edge list.
     """
     marked = {s}
@@ -78,6 +80,8 @@ def BFS(res_graph, s, t, path, delta=1):
     while queue:
         u = queue.popleft()
         for i, entry in enumerate(res_graph[u]):
+            if metrics is not None:
+                metrics.edge_examinations += 1
             v, capacity = entry[0], entry[1]
             if v in marked or capacity < delta:
                 continue
@@ -96,19 +100,27 @@ def find_max_flow(graph: Graph, s: Node | None = None, t: Node | None = None, pa
         Bottleneck is the minimum remaining capacity over all edges in a path
 
         Path_finder Defaults to DFS
-        
+
     """
     # nodes = graph.nodes()
     if s is None: s = graph.source
     if t is None: t = graph.sink
-    if s is None or t is None or s == t:
-        return None
+    if s == t:
+        return 0
+    if s is None or t is None:
+        raise ValueError("Missing source or sink")
 
     max_flow = 0
     path = {}
     res_graph = build_res_graph(graph)
 
-    while path_finder(res_graph, s, t, path):
+    while True:
+        graph.metrics.path_searches += 1
+        found = (path_finder(res_graph, s, t, path, metrics=graph.metrics)
+                 if path_finder in (DFS, BFS) else path_finder(res_graph, s, t, path))
+        if not found:
+            break
+        graph.metrics.successful_path_searches += 1
         # the Bottleneck number, starts high to ensure the minimum is chosen
         bottleneck = float("inf")
         # we are tracing the path the BFS gave us backwards
@@ -117,7 +129,7 @@ def find_max_flow(graph: Graph, s: Node | None = None, t: Node | None = None, pa
             u,i = path[v]
             bottleneck = min(bottleneck, res_graph[u][i][1])
             v = u
-            
+
         # Push the bottlneck value along the path,
         # Forward edges residual capacity decreases (less capacity remaining)
         # Backward edge residual capacity increases (More Flow to undo)
@@ -127,16 +139,16 @@ def find_max_flow(graph: Graph, s: Node | None = None, t: Node | None = None, pa
             entry = res_graph[u][i]
             entry[1] -= bottleneck
             res_graph[v][entry[2]][1] += bottleneck
+            graph.metrics.edge_modifications += 1
             v = u
 
         max_flow += bottleneck
 
-        #update the flow values for original edges
-        # flow value = capacity - remaining residual capacity
-        for u in res_graph:
-            for v, remainder, _, edge in res_graph[u]:
-                if edge is not None:
-                    edge.flow = edge.capacity - remainder
+    # Synchronize original edges once, after all augmentations.
+    for u in res_graph:
+        for v, remainder, _, edge in res_graph[u]:
+            if edge is not None:
+                edge.flow = edge.capacity - remainder
 
     return max_flow
 
