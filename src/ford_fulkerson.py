@@ -29,7 +29,7 @@ def build_res_graph(graph: Graph):
 
     return res_graph
 
-def DFS(res_graph, s, t, path, delta=1):
+def DFS(res_graph, s, t, path, delta=1, metrics=None):
     marked = {s}
     stack = [(s, iter(enumerate(res_graph[s])))]
     path.clear()
@@ -37,6 +37,8 @@ def DFS(res_graph, s, t, path, delta=1):
     while stack:
         u, entries = stack[-1]
         for i, entry in entries:
+            if metrics is not None:
+                metrics.edge_examinations += 1
             v, capacity = entry[0], entry[1]
             if v in marked or capacity < delta:
                 continue
@@ -51,7 +53,7 @@ def DFS(res_graph, s, t, path, delta=1):
     return False
                 
 
-def BFS(res_graph, s, t, path, delta=1):
+def BFS(res_graph, s, t, path, delta=1, metrics=None):
     marked = {s}
     queue = deque([s])
     path.clear()
@@ -59,6 +61,8 @@ def BFS(res_graph, s, t, path, delta=1):
     while queue:
         u = queue.popleft()
         for i, entry in enumerate(res_graph[u]):
+            if metrics is not None:
+                metrics.edge_examinations += 1
             v, capacity = entry[0], entry[1]
             if v in marked or capacity < delta:
                 continue
@@ -74,14 +78,22 @@ def find_max_flow(graph: Graph, s: Node | None = None, t: Node | None = None, pa
     # nodes = graph.nodes()
     if s is None: s = graph.source
     if t is None: t = graph.sink
-    if s is None or t is None or s == t:
-        return None
+    if s == t:
+        return 0
+    if s is None or t is None:
+        raise ValueError("Missing source or sink")
 
     max_flow = 0
     path = {}
     res_graph = build_res_graph(graph)
 
-    while path_finder(res_graph, s, t, path):
+    while True:
+        graph.metrics.path_searches += 1
+        found = (path_finder(res_graph, s, t, path, metrics=graph.metrics)
+                 if path_finder in (DFS, BFS) else path_finder(res_graph, s, t, path))
+        if not found:
+            break
+        graph.metrics.successful_path_searches += 1
         # the Bottleneck number, starts high to ensure the minimum is chosen
         bottleneck = float("inf")
         # we are tracing the path the BFS gave us backwards
@@ -98,15 +110,16 @@ def find_max_flow(graph: Graph, s: Node | None = None, t: Node | None = None, pa
             entry = res_graph[u][i]
             entry[1] -= bottleneck
             res_graph[v][entry[2]][1] += bottleneck
+            graph.metrics.edge_modifications += 1
             v = u
 
         max_flow += bottleneck
 
-        #update the flow
-        for u in res_graph:
-            for v, remainder, _, edge in res_graph[u]:
-                if edge is not None:
-                    edge.flow = edge.capacity - remainder
+    # Synchronize original edges once, after all augmentations.
+    for u in res_graph:
+        for v, remainder, _, edge in res_graph[u]:
+            if edge is not None:
+                edge.flow = edge.capacity - remainder
 
     return max_flow
 

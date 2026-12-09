@@ -1,258 +1,37 @@
-from collections import deque
-from collections.abc import Callable
+"""Capacity-scaling Ford-Fulkerson using the same residual graph and
+path finders as ford_fulkerson.py. Requires an initially zero-flow graph.
+"""
 from graphs import Graph, Node, Edge, AdjacencyList
+from ford_fulkerson import build_res_graph, BFS as bfs, DFS as dfs
 from time import perf_counter
-AugmentingPath = list[tuple[Node, Node, bool]]
-SearchFunction = Callable[[Graph, Node, Node, int], AugmentingPath | None]
 
-
-# ==============================
-# Find Maximum Capacity
-# ==============================
-
-def find_max_capacity(graph: Graph) -> int:
-    max_capacity = 0
-
-    for u in graph.nodes():
-        for v in graph[u, Node]:
-            edge = graph[u, v]
-            max_capacity = max(
-                max_capacity,
-                edge.capacity
-            )
-
-    return max_capacity
-
-# ==============================
-# BFS - Find Augmenting Path
-# ==============================
-
-def bfs(
-    graph: Graph, source: Node, sink: Node, delta: int
-) -> list[tuple[Node, Node, bool]] | None:
-
-    if source == sink:
-        return None
-    graph.metrics.path_searches += 1
-
-    queue = deque([source])
-    visited = {source}
-
-    parent: dict[Node, tuple[Node, bool]] = {}
-
-    while queue:
-        u = queue.popleft()
-        if u == sink:
-            break
-
-        # ==============================
-        # Forward Residual Edges
-        # ==============================
-
-        for v in graph[u, Node]:
-            graph.metrics.edge_examinations += 1
-            edge = graph[u, v]
-            residual = edge.capacity - edge.flow
-
-            if residual >= delta and v not in visited:
-                visited.add(v)
-                parent[v] = (u, True)
-                queue.append(v)
-
-        # ==============================
-        # Backward Residual Edges
-        # ==============================
-
-        for v in graph[Node, u]:
-            graph.metrics.edge_examinations += 1
-            edge = graph[v, u]
-            residual = edge.flow
-
-            if residual >= delta and v not in visited:
-                visited.add(v)
-                parent[v] = (u, False)
-                queue.append(v)
-
-    # No augmenting path exists
-    if sink not in visited:
-        return None
-
-    # ==============================
-    # Reconstruct Augmenting Path
-    # ==============================
-    graph.metrics.successful_path_searches += 1
-    return reconstruct_path(parent, source, sink)
-
-
-def reconstruct_path(
-    parent: dict[Node, tuple[Node, bool]], source: Node, sink: Node
-) -> list[tuple[Node, Node, bool]]:
-    path = []
-    v = sink
-
-    while v != source:
-        u, forward = parent[v]
-
-        if forward:
-            path.append((u, v, True))
-        else:
-            path.append((v, u, False))
-
-        v = u
-
-    path.reverse()
-
-    return path
-
-# ==============================
-# DFS - Find Augmenting Path
-# ==============================
-
-def dfs(
-    graph: Graph,
-    source: Node,
-    sink: Node,
-    delta: int
-) -> list[tuple[Node, Node, bool]] | None:
-
-    graph.metrics.path_searches += 1
-
-    if source == sink:
-        return None
-
-    stack = [source]
-    visited = {source}
-
-    parent: dict[Node, tuple[Node, bool]] = {}
-
-    while stack:
-
-        u = stack.pop()
-
-        if u == sink:
-            break
-
-        # Forward residual edges
-        for v in graph[u, Node]:
-
-            graph.metrics.edge_examinations += 1
-
-            edge = graph[u, v]
-            assert edge != None
-            residual = edge.capacity - edge.flow
-
-            if residual >= delta and v not in visited:
-
-                visited.add(v)
-                parent[v] = (u, True)
-                stack.append(v)
-
-        # Backward residual edges
-        for v in graph[Node, u]:
-
-            graph.metrics.edge_examinations += 1
-
-            edge = graph[v, u]
-            assert edge != None
-            residual = edge.flow
-
-            if residual >= delta and v not in visited:
-
-                visited.add(v)
-                parent[v] = (u, False)
-                stack.append(v)
-
-    if sink not in parent:
-        return None
-
-    # Reconstruct augmenting path
-    path = []
-    v = sink
-
-    while v != source:
-
-        u, forward = parent[v]
-        path.append((u, v, forward))
-        if forward:
-            assert graph[u, v] != None
-        else:
-            assert graph[v, u] != None
-        v = u
-
-    path.reverse()
-
-    graph.metrics.successful_path_searches += 1
-
-    return path
-
-
-# ==============================
-# Find Bottleneck
-# ==============================
-
-def find_bottleneck(
-    graph, path: list[tuple[Node, Node, bool]]
-) -> int:
-    bottleneck = float("inf")
-    for u, v, forward in path:
-        if forward:
-            edge = graph[u, v]
-            assert edge != None
-            residual = edge.capacity - edge.flow
-        else:
-            edge = graph[v, u]
-            assert edge != None
-            residual = edge.flow
-
-        bottleneck = min(bottleneck, residual)
-
-    return int(bottleneck)
-
-# ==============================
-# Augment Flow
-# ==============================
-
-def augment_flow(
-    graph,
-    path: list[tuple[Node, Node, bool]],
-    bottleneck: int
-) -> None:
-    for u, v, forward in path:
-        if forward:
-            edge = graph[u, v]
-            edge.flow += bottleneck
-        else:
-            edge = graph[v, u]
-            edge.flow -= bottleneck
-
-# ==============================
-# Scaling Ford-Fulkerson
-# ==============================
 
 def find_max_flow(
     graph: Graph,
     source: Node | None = None,
     sink: Node | None = None,
-    search_function: SearchFunction = dfs,
+    search_function=dfs,
 ) -> int:
-    """Compute maximum flow using capacity scaling.
+    if source is None:
+        source = graph.source
+    if sink is None:
+        sink = graph.sink
+    if source is None or sink is None:
+        raise ValueError("Missing source or sink")
 
-    Args:
-        graph: Network flow graph, initially with zero flow.
-        source: Source node; defaults to graph.source.
-        sink: Sink node; defaults to graph.sink.
-        search_function: dfs or bfs to find augmenting paths.
-
-    Returns:
-        Maximum flow value.
-    """
-    if not source: source = graph.source
-    if not sink: sink = graph.sink
-
+    # Build the explicit residual graph only once.
+    res_graph = build_res_graph(graph)
+    if source not in res_graph or sink not in res_graph:
+        raise ValueError("Source and sink must belong to the graph")
     if source == sink:
         return 0
 
-    C = find_max_capacity(graph)
+    # Find C using the original Edge references already in the residual graph.
+    C = max(
+        (edge.capacity for entries in res_graph.values()
+         for _, _, _, edge in entries if edge is not None),
+        default=0,
+    )
     if C == 0:
         return 0
 
@@ -261,21 +40,50 @@ def find_max_flow(
         delta *= 2
 
     max_flow = 0
+    path = {}
+    metrics = graph.metrics
+
     while delta >= 1:
         while True:
-            path = search_function(
-                graph, source, sink, delta
+            metrics.path_searches += 1
+            found = search_function(
+                res_graph, source, sink, path,
+                delta=delta, metrics=metrics,
             )
-            if path is None:
+            if not found:
                 break
+            metrics.successful_path_searches += 1
 
-            bottleneck = find_bottleneck(graph, path)
-            augment_flow(graph, path, bottleneck)
+            # Trace the path backward to find its bottleneck.
+            bottleneck = float("inf")
+            v = sink
+            while v != source:
+                u, i = path[v]
+                bottleneck = min(bottleneck, res_graph[u][i][1])
+                v = u
+
+            # Update the paired forward/reverse residual entries.
+            v = sink
+            while v != source:
+                u, i = path[v]
+                entry = res_graph[u][i]
+                entry[1] -= bottleneck
+                res_graph[v][entry[2]][1] += bottleneck
+                metrics.edge_modifications += 1
+                v = u
+
             max_flow += bottleneck
 
         delta //= 2
 
+    # Synchronize original Edge.flow values once after all scaling phases.
+    for entries in res_graph.values():
+        for _, remainder, _, edge in entries:
+            if edge is not None:
+                edge.flow = edge.capacity - remainder
+
     return max_flow
+
 
 def main():
 

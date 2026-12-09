@@ -24,6 +24,8 @@ class Metrics:
     edge_examinations: int = 0
 
 
+    pushes: int = 0
+    relabels: int = 0
     edge_lookups: int = 0
     node_edges_out_lookups: int = 0
     node_edges_in_lookups: int = 0
@@ -94,7 +96,7 @@ class Edge:
 class Graph(Protocol):
     source: Node
     sink: Node
-    metrics: Metrics = Metrics()
+    metrics: Metrics
 
     def __init__(self, edges: set[Node]):
         """
@@ -171,6 +173,8 @@ class AdjacencyList(Graph):
     """
 
     def __init__(self, edges: set[Node]):
+        self.metrics = Metrics()
+        self.source = self.sink = None
         self.list = dict()
         for node in edges:
             if node.name == 's':
@@ -299,8 +303,11 @@ class AdjacencyMatrix(Graph):
             edges: the initial number of nodes to support
 
         """
+        self.metrics = Metrics()
+        self.source = self.sink = None
         self.node_list: list[Node] = list(node) # stores node-to-index mapping
         self.node_list.sort()
+        self.node_index = {node: i for i, node in enumerate(self.node_list)}
 
         self.matrix: list[Edge] = [None for _ in range(len(self.node_list)**2)]
 
@@ -333,10 +340,10 @@ class AdjacencyMatrix(Graph):
         # graph[u, Node]
         if type(fst) is Node and snd is Node:
             self.metrics.node_edges_out_lookups += 1
-            row_idx = self.node_list.index(fst)
+            row_idx = self.node_index[fst]
 
             sets = zip(self.node_list,
-                       self.matrix[row_len * row_idx:][:row_len],
+                       self.matrix[row_len * row_idx:row_len * (row_idx + 1)],
                        strict=True)
 
             nodes = set()
@@ -347,7 +354,7 @@ class AdjacencyMatrix(Graph):
         # graph[Node, v]
         elif fst is Node and type(snd) is Node:
             self.metrics.node_edges_in_lookups += 1
-            col_idx = self.node_list.index(snd)
+            col_idx = self.node_index[snd]
 
             sets = zip(self.node_list,
                        self.matrix[slice(col_idx, row_len**2, row_len)],
@@ -361,8 +368,8 @@ class AdjacencyMatrix(Graph):
         # graph[u, v]
         elif type(fst) is Node and type(snd) is Node:
             self.metrics.edge_lookups += 1
-            row_idx = self.node_list.index(fst)
-            col_idx = self.node_list.index(snd)
+            row_idx = self.node_index[fst]
+            col_idx = self.node_index[snd]
 
             return self.matrix[row_len * row_idx + col_idx]
 
@@ -379,8 +386,8 @@ class AdjacencyMatrix(Graph):
                 raise IndexError(f"Second tuple elment is not a Node! {type(snd)} {subscript}")
 
             row_len = len(self.node_list)
-            row_idx = self.node_list.index(fst)
-            col_idx = self.node_list.index(snd)
+            row_idx = self.node_index[fst]
+            col_idx = self.node_index[snd]
 
             old = self.matrix[row_len * row_idx + col_idx]
 
@@ -408,9 +415,9 @@ class AdjacencyMatrix(Graph):
                 raise IndexError(f"Second tuple elment is not a Node! {type(snd)} {subscript}")
 
             row_len = len(self.node_list)
-            row_idx = self.node_list.index(fst)
+            row_idx = self.node_index[fst]
 
-            col_idx = self.node_list.index(snd)
+            col_idx = self.node_index[snd]
 
             self.metrics.edge_deletions += 1
             self.matrix[row_len * row_idx + col_idx] = None
