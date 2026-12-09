@@ -1,0 +1,96 @@
+Types: import, bipartite, random, mesh
+Select graph generation method: 
+Generation options:
+number of nodes on one side: number of nodes on the other side: minimum edges: maximum edges: 
+Graph:
+
+Nodes: nx0, nx1, nx2, nx3, nx4, ny10, ny11, ny5, ny6, ny7, ny8, ny9, s, t
+23 Edges:
+(u,	v,	weight)
+ny9	t	capacity: 1, flow: 0
+ny5	t	capacity: 1, flow: 0
+ny8	t	capacity: 1, flow: 0
+nx1	ny5	capacity: 1, flow: 0
+nx1	ny10	capacity: 1, flow: 0
+nx2	ny11	capacity: 1, flow: 0
+nx2	ny10	capacity: 1, flow: 0
+ny10	t	capacity: 1, flow: 0
+ny7	t	capacity: 1, flow: 0
+s	nx1	capacity: 1, flow: 0
+s	nx2	capacity: 1, flow: 0
+s	nx4	capacity: 1, flow: 0
+s	nx0	capacity: 1, flow: 0
+s	nx3	capacity: 1, flow: 0
+nx4	ny6	capacity: 1, flow: 0
+nx4	ny9	capacity: 1, flow: 0
+nx4	ny10	capacity: 1, flow: 0
+ny6	t	capacity: 1, flow: 0
+nx0	ny8	capacity: 1, flow: 0
+nx3	ny9	capacity: 1, flow: 0
+nx3	ny7	capacity: 1, flow: 0
+nx3	ny5	capacity: 1, flow: 0
+ny11	t	capacity: 1, flow: 0
+
+
+scaling fulkerson: 
+path_searches: 6
+successful_path_searches: 5
+edge_examinations: 66
+edge_lookups: 140
+node_edges_out_lookups: 32
+node_edges_in_lookups: 18
+edge_modifications: 0
+edge_creations: 0
+edge_deletions: 0
+
+max flow: 5
+scaling fulkerson took 0.300821ms
+
+ford fulkerson: 
+path_searches: 0
+successful_path_searches: 0
+edge_examinations: 0
+edge_lookups: 23
+node_edges_out_lookups: 14
+node_edges_in_lookups: 0
+edge_modifications: 0
+edge_creations: 0
+edge_deletions: 0
+
+max flow: 5
+ford fulkerson took 0.141101ms
+
+scaling fulkerson: 
+path_searches: 6
+successful_path_searches: 5
+edge_examinations: 74
+edge_lookups: 154
+node_edges_out_lookups: 34
+node_edges_in_lookups: 20
+edge_modifications: 0
+edge_creations: 0
+edge_deletions: 0
+
+max flow: 5
+scaling fulkerson took 0.419321ms
+
+ford fulkerson: 
+path_searches: 0
+successful_path_searches: 0
+edge_examinations: 0
+edge_lookups: 23
+node_edges_out_lookups: 14
+node_edges_in_lookups: 0
+edge_modifications: 0
+edge_creations: 0
+edge_deletions: 0
+
+max flow: 5
+ford fulkerson took 0.18523ms
+
+
+scaling fulkerson with list :: 5 flow in 0.300821ms
+ford fulkerson with list :: 5 flow in 0.141101ms
+scaling fulkerson with matrix :: 5 flow in 0.419321ms
+ford fulkerson with matrix :: 5 flow in 0.18523ms
+
