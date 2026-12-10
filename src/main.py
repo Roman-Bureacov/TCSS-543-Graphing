@@ -4,6 +4,7 @@ from time import perf_counter_ns
 import graphs
 import scaling_fulkerson
 import ford_fulkerson
+import preflow_push
 
 graph_class_map = [
     ("list",   graphs.AdjacencyList),
@@ -18,6 +19,7 @@ graph_generation_set = {
 algos = [
     ("scaling fulkerson", scaling_fulkerson.find_max_flow),
     ("ford fulkerson", ford_fulkerson.find_max_flow),
+    ("preflow-push", preflow_push.find_max_flow),
 ]
 
 
@@ -116,6 +118,7 @@ def run_tests(graph):
 
     flows = []
     for (name, find_max_flow) in algos:
+        print(f"running {name}")
         # copy the graph so that the algorithm can mess with the edge values
         graph_copy = copy.deepcopy(graph)
         graph_copy.metrics = graphs.Metrics()
