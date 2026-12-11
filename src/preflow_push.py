@@ -2,10 +2,6 @@ from collections import deque
 from graphs import Graph, Node, AdjacencyList, Edge, Metrics
 
 
-# ==============================
-# Preflow-Push (FIFO)
-# ==============================
-
 def find_max_flow(
     graph: Graph,
     source: Node | None = None,
@@ -16,96 +12,110 @@ def find_max_flow(
 
     The input graph must initially have zero flow and nonnegative capacities.
     Updates the original edges in place and returns the maximum flow value.
-    Works with both AdjacencyList and AdjacencyMatrix.
+
+    This uses the `preflow-push` algorithm to solve the maximum flow problem.
     """
-    if source is None:
-        source = graph.source
-    if sink is None:
-        sink = graph.sink
-    if source == sink:
-        return 0
+
+    if source is None: source = graph.source
+    if sink is None: sink = graph.sink
+    if source == sink: return 0
 
     nodes = graph.nodes()
     if source not in nodes or sink not in nodes:
         raise ValueError("Source and sink must belong to the graph")
 
-    height = {u: 0 for u in nodes}
-    excess = {u: 0 for u in nodes}
+    height = {node: 0 for node in nodes}
+    excess = {node: 0 for node in nodes}
+
     height[source] = len(nodes)
 
-    # Cache incident edge directions, not residual capacities.
-    # An antiparallel edge is distinct from a backward residual edge.
-    neighbors = {
-        u: [(v, True) for v in graph[u, Node] if v != u]
-        + [(v, False) for v in graph[Node, u] if v != u]
-        for u in nodes
-    }
-    current = {u: 0 for u in nodes}
     active = deque()
 
-    def activate(u: Node) -> None:
-        if u != source and u != sink:
-            active.append(u)
+    def residual_capacity(node_from: Node, node_to: Node, forward: bool) -> int:
+        """
+        Get the capacity of the edge between two nodes,
+        following the edge backwards if [forward = False]
+        and treating it like a residual edge.
+        """
 
-    def residual_capacity(u: Node, v: Node, forward: bool) -> int:
         graph.metrics.edge_examinations += 1
         if forward:
-            edge = graph[u, v]
+            edge = graph[node_from, node_to]
             return edge.capacity - edge.flow
-        edge = graph[v, u]
-        return edge.flow
+        else: # Backwards edge
+            edge = graph[node_to, node_from]
+            return edge.flow
 
-    def push(u: Node, v: Node, forward: bool, amount: int) -> None:
+    def push(node_from: Node, node_to: Node, forward: bool, amount: int) -> None:
+        """
+        Push flow from [node_from] to [node_to] along the edge.
+
+        If [forward = True] then it assumes the edge is [graph[node_from, node_to]],
+        and the [amount] should be added (thus actually pushing flow).
+
+        Otherwise, [foward = False] means that we are actually removing flow from
+        the [graph[node_to, node_from]] forwards pipe (i.e. pushing flow down a residual pipe instead)
+        """
+
         if forward:
-            graph[u, v].flow += amount
+            graph[node_from, node_to].flow += amount
         else:
-            graph[v, u].flow -= amount
+            graph[node_to, node_from].flow -= amount
 
         graph.metrics.edge_modifications += 1
-        was_inactive = excess[v] == 0
-        excess[u] -= amount
-        excess[v] += amount
-        if was_inactive and excess[v] > 0:
-            activate(v)
+        was_inactive = excess[node_to] == 0
+        excess[node_from] -= amount
+        excess[node_to] += amount
+        if was_inactive and excess[node_to] > 0:
+            if node_to != source and node_to != sink:
+                active.append(node_to)
 
-    for v, forward in neighbors[source]:
-        if forward:
-            capacity = residual_capacity(source, v, True)
-            if capacity > 0:
-                push(source, v, True, capacity)
+    def relabel(target: Node) -> None:
+        """
+        Updates the height of the node so that it is one higher than all it's neighbors
+        """
 
-    def relabel(u: Node) -> None:
         min_height = min(
-            (height[v] for v, forward in neighbors[u]
-             if residual_capacity(u, v, forward) > 0),
-            default=None,
+            min((height[other] for other in graph[target, Node] if residual_capacity(target, other,  True) > 0), default=float("inf")),
+            min((height[other] for other in graph[Node, target] if residual_capacity(target, other, False) > 0), default=float("inf")),
         )
-        if min_height is None:
-            raise RuntimeError("Active node has no residual neighbor")
-        height[u] = min_height + 1
-        current[u] = 0
 
+        height[target] = min_height + 1
+
+    # Preflow
+    for node_to in graph[source, Node]:
+        edge = graph[source, node_to]
+        if edge.capacity <= 0: continue
+        push(source, node_to, True, edge.capacity)
+
+    # Push
     while active:
-        u = active.popleft()
+        node_from = active.popleft()
 
-        while excess[u] > 0:
-            if current[u] == len(neighbors[u]):
-                relabel(u)
+        neighbors = [(node_to,  True) for node_to in graph[node_from, Node]] + \
+                    [(node_to, False) for node_to in graph[Node, node_from]]
+
+        current = 0
+        while excess[node_from] > 0:
+            if current == len(neighbors):
+                relabel(node_from)
+                current = 0
                 continue
 
-            v, forward = neighbors[u][current[u]]
-            residual = residual_capacity(u, v, forward)
+            node_to, forward = neighbors[current]
+            residual = residual_capacity(node_from, node_to, forward)
 
-            if residual > 0 and height[u] == height[v] + 1:
-                amount = min(excess[u], residual)
-                push(u, v, forward, amount)
+            if residual > 0 and height[node_from] == height[node_to] + 1:
+                amount = min(excess[node_from], residual)
+                push(node_from, node_to, forward, amount)
             else:
-                current[u] += 1
+                current += 1
 
     return excess[sink]
 
 
 def main():
+    """ Testing function """
     import graphs
     graph = graphs.generate_bipartite(10, 10, 1, 3)
     # graph = graphs.generate_random(8, .7, 1, 10)
