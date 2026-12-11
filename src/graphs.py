@@ -13,7 +13,7 @@ import copy
 import math
 import random
 from dataclasses import dataclass
-from typing import Protocol, override
+from typing import Protocol, override, overload
 
 
 @dataclass
@@ -160,6 +160,15 @@ class Graph(Protocol):
         """
         ...
 
+    @overload
+    def __getitem__(self, subscript: tuple[Node, type[Node]]) -> set[Node]: ...
+
+    @overload
+    def __getitem__(self, subscript: tuple[type[Node], Node]) -> set[Node]: ...
+
+    @overload
+    def __getitem__(self, subscript: tuple[Node, Node]) -> Edge: ...
+
     def __getitem__(self,
                     subscript: tuple[Node, Node]
                     | tuple[Node, type[Node]]
@@ -193,7 +202,7 @@ class Graph(Protocol):
 
         Args:
             subscript: a 2-tuple of two nodes
-            value: the edge to set
+            value: the edge to set, or declare no edge if `None`
 
         Returns:
             Returns `None` if there is no edge between the two nodes in the tuple
@@ -880,8 +889,16 @@ def copy_graph(graph: Graph, output_class: type[Graph] = AdjacencyList) -> Graph
 
     return graph
 
-def verify(graph, value):
-    """Independent flow certificate: feasibility and residual min-cut."""
+def verify(graph: Graph, value: int):
+    """Independent flow certificate: feasibility and residual min-cut.
+
+    Args:
+        graph: the graph to be verified
+        value: the expected value of flow
+
+    Raises:
+        AssertionError: if graph has invalid flow or there is still a possible augmenting path remaining
+    """
 
     nodes = graph.nodes()
     balance = dict.fromkeys(nodes, 0)
@@ -896,7 +913,7 @@ def verify(graph, value):
             if e.capacity > e.flow: residual[u].add(v)
             if e.flow > 0: residual[v].add(u)
     for u in nodes:
-        expected = -value if u == graph.source else value if u == graph.sink else 0
+        expected = -value if u == graph.source else (value if u == graph.sink else 0)
         if balance[u] != expected:
             raise AssertionError(f'Flow conservation failed at {u}')
     seen = {graph.source}
