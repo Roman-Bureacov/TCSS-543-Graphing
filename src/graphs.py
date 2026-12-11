@@ -13,32 +13,33 @@ import copy
 import math
 import random
 from dataclasses import dataclass
-from typing import Protocol
+from typing import Protocol, override
+
 
 @dataclass
 class Metrics:
     """
     Stores a variety of metrics about the graph operations
     """
-    # Total number of augmenting path search attempts
     path_searches: int = 0
-    # ONLY for ford-fulkerson and scaling-fulkerson
+    """Total number of augmenting path search attempts"""
     successful_path_searches: int = 0
-    # Number of edges examined during path searches
+    """ONLY for ford-fulkerson and scaling-fulkerson"""
     edge_examinations: int = 0
+    """Number of edges examined during path searches"""
 
-    # Number of times any edge is queried
     edge_lookups: int = 0
-    # Edge out lookups
+    """Number of times any edge is queried"""
     node_edges_out_lookups: int = 0
-    # Edge in lookups
+    """Edge out lookups"""
     node_edges_in_lookups: int = 0
-    # Times an edge was changed (flow changed, etc.)
+    """Edge in lookups"""
     edge_modifications: int = 0
-    # Times an edge was created
+    """Times an edge was changed (flow changed, etc.)"""
     edge_creations: int = 0
-    # Times an edge was deleted
+    """Times an edge was created"""
     edge_deletions: int = 0
+    """Times an edge was deleted"""
 
     def __str__(self):
         return \
@@ -59,6 +60,12 @@ class Node:
     A node class which treats the [Node] like a [str]
     in almost always. We use this instead of just [str]
     so that it can store additional fields--if desired.
+
+    overloads the following operators:
+    `<`, `<=`, `>`, `>=`, `==`, `!=`
+
+    Provides support for hashing, string, and repr.
+
     """
     name: str
 
@@ -86,20 +93,34 @@ class Node:
         return self.name > other.name
 
 class Edge:
-    """
-    The data stored for a single edge in the graph.
+    """The data object for a single edge in the graph.
+
+    Attributes:
+        capacity: the capacity of the flow on this edge
+        flow: the current flow over this edge
     """
     capacity: int
     flow: int
 
     def __init__(self, capacity, flow = 0):
+        """Creates an edge data object"""
         self.capacity = capacity
         self.flow = flow
 
-    def remaining_capacity(self):
+    def remaining_capacity(self) -> int:
+        """The remaining capacity over this edge.
+
+        Returns:
+            the remaining capacity
+        """
         return self.capacity - self.flow
 
-    def valid(self):
+    def valid(self) -> bool:
+        """Check if the flow over this edge is in bounds.
+
+        Returns:
+            if the flow over this edge is within 0 and the capacity of this edge.
+        """
         return self.capacity >= self.flow >= 0
 
     def __str__(self):
@@ -107,57 +128,100 @@ class Edge:
 
 class Graph(Protocol):
     """
-    The interface all [Graph] classes must fullfill,
+    The interface all [Graph] classes must fulfill,
     and a few helper functions for any graph.
 
     Each graph must have a fixed set of edges.
+
+    Attributes:
+        source: the source node this graph
+        sink: the sink node in this graph
+        metrics: the metrics on this graph
     """
 
     source: Node
     sink: Node
     metrics: Metrics
 
-    def __init__(self, edges: set[Node]):
+    def __init__(self, nodes: set[Node]):
         """
         Creates a graph with a given, fixed set of [Node]s
+
+        Args:
+            nodes: the set of nodes to instantiate with
         """
         ...
 
     def nodes(self) -> set[Node]:
-        """
-        Returns the set of [Node]s in the graph.
+        """The set of Nodes in this graph
+
+        Returns:
+            A set of Nodes in the graph.
         """
         ...
 
-    def __getitem__(self, subscript: tuple[Node, Node] | tuple[Node, type[Node]] | tuple[type[Node], Node]) -> set[Node] | Edge:
-        """
-        Graph indexing forms:
-               [graph[u, v]] -> returns the edge from [u] to [v].
-            [graph[u, Node]] -> returns nodes that have edges from [u].
-            [graph[Node, v]] -> returns nodes that have edges to [v].
+    def __getitem__(self,
+                    subscript: tuple[Node, Node]
+                    | tuple[Node, type[Node]]
+                    | tuple[type[Node], Node]
+                    ) -> set[Node] | Edge:
+        """Retrieve either the edge between two nodes or a set of edges connecting to or from a node
+
+        Args:
+            subscript: a 2-tuple of either two nodes, class name `Node` and a node, or a node and class name `Node`
+
+        Examples:
+            
+            Given that `u` and `v` are Node objects in memory and `some_graph` is of type `Graph(Protocol)`::
+
+                some_graph[u, v] // returns the Edge from u to v.
+                some_graph[u, Node] // returns a set of Node that have edges from u.
+                some_graph[Node, v] // returns a set of Node that have edges to v.
+
+        Returns:
+            * the Edge from the first argument node to the second argument node,
+                given the first input item was a node and the second input item was a node
+            * the set of edges going out of the first argument node,
+                given the first argument was a node and the second argument was the class name `Node`
+            * the set of edges going into the second argument node,
+                given the first argument was the class name `Node` and the second argument was a node
         """
         ...
 
     def __setitem__(self, subscript: tuple[Node, Node], value: Edge | None):
-        """
-        When passed a 2-tuple of [Node]s, set the [Edge] from the first [Node] to the second
+        """Defines an edge for two nodes
 
-        [graph[u, v] = edge] sets the edge from [u] to [v].
-        Returns [None] if there is no edge
+        Args:
+            subscript: a 2-tuple of two nodes
+            value: the edge to set
+
+        Returns:
+            Returns `None` if there is no edge between the two nodes in the tuple
         """
         ...
 
     def __delitem__(self, subscript: tuple[Node, Node]):
-        """
-        When passed a 2-tuple of [Node]s, delete the [Edge] from the first node to the second.
+        """Removes the Edge between two edges
 
-        [del graph[u, v]] deletes the edge from [u] to [v]
+        Args:
+            subscript: a two-tuple of nodes
+
+        Examples:
+            let `u` and `v` be `Node` objects in memory and `some_graph` be an instance of `Graph(Protocol)`::
+
+                del graph[u, v] // deletes the Edge between u and v
         """
         ...
 
-    def __contains__(self, item: Node):
-        """
-        Returns [True] if the [Node], [item], is in the graph
+    def __contains__(self, item: Node) -> bool:
+        """Returns if the node exists in this graph
+
+        Args:
+            item: a Node to query
+
+        Returns:
+            if the node exists in this graph
+
         """
         ...
 
@@ -182,18 +246,20 @@ class AdjacencyList(Graph):
         if not self.sink:
             raise ValueError("No sink provided")
 
+    @override
     def nodes(self):
         return set(self.list.keys())
 
+    @override
     def __getitem__(self, subscript):
         if type(subscript) != tuple or len(subscript) != 2:
             raise IndexError(f"Invalid index {type(subscript)} {subscript}")
 
         fst, snd = subscript
         if type(fst) != Node and fst is not Node:
-            raise IndexError(f"First tuple elment is not a Node! {type(fst)} {subscript}")
+            raise IndexError(f"First tuple element is not a Node! {type(fst)} {subscript}")
         if type(snd) != Node and snd is not Node:
-            raise IndexError(f"Second tuple elment is not a Node! {type(snd)} {subscript}")
+            raise IndexError(f"Second tuple element is not a Node! {type(snd)} {subscript}")
 
 
         # graph[u, Node]
@@ -219,13 +285,14 @@ class AdjacencyList(Graph):
         else:
             raise IndexError(f"Invalid index {type(subscript)} {subscript}")
 
+    @override
     def __setitem__(self, subscript, value):
         if type(subscript) == tuple and len(subscript) == 2:
             fst, snd = subscript
             if type(fst) != Node:
-                raise IndexError(f"First tuple elment is not a Node! {type(fst)} {subscript}")
+                raise IndexError(f"First tuple element is not a Node! {type(fst)} {subscript}")
             if type(snd) != Node:
-                raise IndexError(f"Second tuple elment is not a Node! {type(snd)} {subscript}")
+                raise IndexError(f"Second tuple element is not a Node! {type(snd)} {subscript}")
 
             if fst == snd:
                 raise IndexError(f"No self edges allowed!")
@@ -248,22 +315,25 @@ class AdjacencyList(Graph):
         else:
             raise IndexError(f"Invalid index {type(subscript)} {subscript}")
 
+    @override
     def __delitem__(self, subscript):
         if type(subscript) == tuple and len(subscript) == 2:
             fst, snd = subscript
             if type(fst) != Node:
-                raise IndexError(f"First tuple elment is not a Node! {type(fst)} {subscript}")
+                raise IndexError(f"First tuple element is not a Node! {type(fst)} {subscript}")
             if type(snd) != Node:
-                raise IndexError(f"Second tuple elment is not a Node! {type(snd)} {subscript}")
+                raise IndexError(f"Second tuple element is not a Node! {type(snd)} {subscript}")
 
             self.metrics.edge_deletions += 1
             del self.list[fst][snd]
         else:
             raise IndexError(f"Invalid index {type(subscript)} {subscript}")
 
+    @override
     def __contains__(self, item: Node):
         return item in self.list
 
+    @override
     def __str__(self) -> str:
         # make node string
         nodes = [u.name for u in self.nodes()]
@@ -295,15 +365,19 @@ class AdjacencyMatrix(Graph):
         """initializes a graph represented by an adjacency matrix
 
         Args:
-            edges: the set of nodes to support
+            node: the set of nodes to support
 
         """
         self.metrics = Metrics()
+        # this is just for init
+        # noinspection PyTypeChecker
         self.source = self.sink = None
         self.node_list: list[Node] = list(node) # stores node-to-index mapping
         self.node_list.sort()
         self.node_index = {node: i for i, node in enumerate(self.node_list)}
 
+        # this is just init
+        # noinspection PyTypeChecker
         self.matrix: list[Edge] = [None for _ in range(len(self.node_list)**2)]
 
         for node in self.node_list:
@@ -317,18 +391,20 @@ class AdjacencyMatrix(Graph):
         if not self.sink:
             raise ValueError("No sink provided")
 
+    @override
     def nodes(self):
         return set(self.node_list)
 
+    @override
     def __getitem__(self, subscript):
         if type(subscript) != tuple or len(subscript) != 2:
             raise IndexError(f"Invalid index {type(subscript)} {subscript}")
 
         fst, snd = subscript
         if type(fst) != Node and fst is not Node:
-            raise IndexError(f"First tuple elment is not a Node! {type(fst)} {subscript}")
+            raise IndexError(f"First tuple element is not a Node! {type(fst)} {subscript}")
         if type(snd) != Node and snd is not Node:
-            raise IndexError(f"Second tuple elment is not a Node! {type(snd)} {subscript}")
+            raise IndexError(f"Second tuple element is not a Node! {type(snd)} {subscript}")
 
         row_len = len(self.node_list)
 
@@ -372,13 +448,14 @@ class AdjacencyMatrix(Graph):
         else:
             raise IndexError(f"Invalid index {type(subscript)} {subscript}")
 
+    @override
     def __setitem__(self, subscript, value):
         if type(subscript) == tuple and len(subscript) == 2:
             fst, snd = subscript
             if type(fst) != Node:
-                raise IndexError(f"First tuple elment is not a Node! {type(fst)} {subscript}")
+                raise IndexError(f"First tuple element is not a Node! {type(fst)} {subscript}")
             if type(snd) != Node:
-                raise IndexError(f"Second tuple elment is not a Node! {type(snd)} {subscript}")
+                raise IndexError(f"Second tuple element is not a Node! {type(snd)} {subscript}")
 
             row_len = len(self.node_list)
             row_idx = self.node_index[fst]
@@ -401,13 +478,14 @@ class AdjacencyMatrix(Graph):
         else:
             raise IndexError(f"Invalid index")
 
+    @override
     def __delitem__(self, subscript):
         if type(subscript) == tuple and len(subscript) == 2:
             fst, snd = subscript
             if type(fst) != Node:
-                raise IndexError(f"First tuple elment is not a Node! {type(fst)} {subscript}")
+                raise IndexError(f"First tuple element is not a Node! {type(fst)} {subscript}")
             if type(snd) != Node:
-                raise IndexError(f"Second tuple elment is not a Node! {type(snd)} {subscript}")
+                raise IndexError(f"Second tuple element is not a Node! {type(snd)} {subscript}")
 
             row_len = len(self.node_list)
             row_idx = self.node_index[fst]
@@ -419,9 +497,11 @@ class AdjacencyMatrix(Graph):
         else:
             raise IndexError("Invalid index")
 
+    @override
     def __contains__(self, item: Node):
         return item in self.node_list
 
+    @override
     def __str__(self) -> str:
         # make node string
         node_text = ', '.join(node.name for node in self.node_list)
@@ -445,10 +525,12 @@ Nodes: {node_text}
 {edge_text}
 """
 
-def generate_random(n: int, p: float,
-                 min_weight: int = 1, max_weight: int = 1,
-                 rand = random.Random(),
-                 graph_class: type[Graph] = AdjacencyList) -> Graph:
+def generate_random(n: int, 
+                    p: float,
+                    min_weight: int = 1, 
+                    max_weight: int = 1,
+                    rand: random.Random = random.Random(),
+                    graph_class: type[Graph] = AdjacencyList) -> Graph:
     """
     Creates a random graph
 
@@ -461,6 +543,7 @@ def generate_random(n: int, p: float,
         p: probability of an edge between two nodes
         min_weight: the minimum weight of any random edge in the graph, inclusive
         max_weight: maximum weight of any random edge in the graph, inclusive
+        rand: the random device to use
         graph_class: the graph class to use
 
     Raises:
@@ -777,13 +860,24 @@ def import_graph(
 
     return graph
 
-def copy_graph(input: Graph, output_class: type[Node]):
-    graph = output_class(input.nodes())
+def copy_graph(graph: Graph, output_class: type[Graph] = AdjacencyList) -> Graph:
+    """Duplicates a graph
 
-    for from_node in input.nodes():
-        for to_node in input.nodes():
-            edge = input[from_node, to_node]
-            if edge: graph[from_node, to_node] = copy.deepcopy(edge)
+    Args:
+        graph: the graph to be duplicated
+        output_class: the type of the output graph
+
+    Returns:
+        a copy of the original graph
+    """
+    graph = output_class(graph.nodes())
+
+    for from_node in graph.nodes():
+        for to_node in graph.nodes():
+            edge = graph[from_node, to_node]
+            if edge:
+                # noinspection PyTypeChecker
+                graph[from_node, to_node] = copy.deepcopy(edge)
 
     return graph
 
