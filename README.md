@@ -3,6 +3,17 @@ Project repository for TCSS 543 final project, the one about graphs
 
 ## Software
 *Python* version 3.13.15
+*OS* Linux 7.2.12-xanmod1
+
+## Structure
+`./src` contains all of the source file for running the code.
+`./src/run.py` and `./src/main.py` are the main entry points to run.
+
+`./src/graphs.py` stores the graph ADT and generation functions.
+`./src/ford_fulkerson.py`, `./src/scaling_fulkerson.py`, and `./src/preflow_push.py` store the max flow algorithms
+`./src/experiment-1.py` and `./src/experiment-2.py` store the experiments
+
+`./data/*.txt` store all of the test cases. Most of which are from the provided test files.
 
 ## Running
 There are two ways to run our code: [Graph Generation](#Graph-Generation) and [Input Files](#Input-Files)

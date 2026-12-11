@@ -9,7 +9,6 @@ from graphs import Node, Edge, Metrics, AdjacencyList, generate_mesh, generate_r
 import ford_fulkerson as ff
 import scaling_fulkerson as sff
 from run import algs as existing_algos
-from verify import verify
 
 # Explicitly select both path-finding methods; reuse the registered Preflow-Push.
 algos = [
@@ -137,7 +136,7 @@ def main():
 
                 # Collect metrics before verification
                 metrics = asdict(graph.metrics)  # before verification
-                verify(graph, value)  # capacity, conservation, residual optimality
+                graphs.verify(graph, value)  # capacity, conservation, residual optimality
                 if expected is None:
                     expected = value
 
