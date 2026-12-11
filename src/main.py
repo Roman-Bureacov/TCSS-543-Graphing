@@ -6,21 +6,14 @@ import scaling_fulkerson
 import ford_fulkerson
 import preflow_push
 
-graph_class_map = [
-    ("list",   graphs.AdjacencyList),
-    ("matrix", graphs.AdjacencyMatrix),
-]
+import run
+
 graph_generation_set = {
     "random",
     "mesh",
     "bipartite",
     "import",
 }
-algos = [
-    ("scaling fulkerson", scaling_fulkerson.find_max_flow),
-    ("ford fulkerson", ford_fulkerson.find_max_flow),
-    ("preflow-push", preflow_push.find_max_flow),
-]
 
 
 
@@ -39,7 +32,7 @@ def input_options(graph_class = graphs.AdjacencyList):
             print("Invalid graph generation type")
 
     graph = None
-    print("Generation options:")
+    print("=== Generation Options")
     if graph_generation == "random":
         n = int(input("number of nodes: "))
         p = float(input("edge probability: "))
@@ -109,63 +102,15 @@ def input_options(graph_class = graphs.AdjacencyList):
         raise NotImplementedError
 
     print()
-    print("Graph:")
+    print("=== Graph")
     print(graph)
     return graph
 
-def run_tests(graph):
-    # Run algoritms on provided graph
-
-    flows = []
-    for (name, find_max_flow) in algos:
-        print(f"running {name}")
-        # copy the graph so that the algorithm can mess with the edge values
-        graph_copy = copy.deepcopy(graph)
-        graph_copy.metrics = graphs.Metrics()
-
-        start = perf_counter_ns()
-        max_flow = find_max_flow(graph_copy, graph_copy.source, graph_copy.sink)
-        runtime = (perf_counter_ns() - start) / 1000_000
-
-        print(f"{name}:", graph_copy.metrics)
-        print(f"max flow:", max_flow)
-
-        flows.append((name, max_flow, runtime))
-
-        print(f"{name} took {runtime:.07}ms")
-        print()
-
-    if len(set(flow for (_, flow, _) in flows)) != 1:
-        print(f"DIVERGENT FLOWS!")
-        return False, flows
-
-    return True, flows
-
 if __name__ == '__main__':
     graph_base = input_options()
-
-    flows = {backing: [] for (backing, _) in graph_class_map}
-    passed = True
-    for (backing, graph_class) in graph_class_map:
-        graph = graphs.copy_graph(graph_base, graph_class)
-        this_passed, this_flows = run_tests(graph)
-        passed = passed and this_passed
-
-        flows[backing].extend(this_flows)
-
-    print()
-    divergent = False
-    for backing in flows:
-        for (name, flow, time) in flows[backing]:
-            print(f"{name} with {backing} :: {flow} flow in {time:.07}ms")
-
-        if len(set(f for (_, f, _) in flows[backing])) != 1:
-            divergent = True
-
-    print()
-    if divergent: print("GRAPH BACKEND DIVERGED ALGORITHMS!")
-
-    if not passed or divergent:
-        print("Failed to pass!")
+    print("=== Results")
+    passed = run.run_algs(graph_base)
+    if not passed:
+        print("BUGS FOUND ABOVE!")
         exit(1)
 

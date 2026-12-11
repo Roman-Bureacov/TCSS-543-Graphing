@@ -1,2 +1,0 @@
-import
-data/samples/Bipartite/g2.txt

@@ -1,2 +1,0 @@
-import
-data/samples/FixedDegree/100v-5out-25min-200max.txt

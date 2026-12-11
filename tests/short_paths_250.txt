@@ -1,2 +1,0 @@
-import
-data/samples/Ford-Fulkerson-Worst-Case-Graphs/short_paths_250.txt
