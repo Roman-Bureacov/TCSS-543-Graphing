@@ -17,20 +17,27 @@ from typing import Protocol
 
 @dataclass
 class Metrics:
+    """
+    Stores a variety of metrics about the graph operations
+    """
     # Total number of augmenting path search attempts
     path_searches: int = 0
+    # ONLY for ford-fulkerson and scaling-fulkerson
     successful_path_searches: int = 0
     # Number of edges examined during path searches
     edge_examinations: int = 0
 
-
-    pushes: int = 0
-    relabels: int = 0
+    # Number of times any edge is queried
     edge_lookups: int = 0
+    # Edge out lookups
     node_edges_out_lookups: int = 0
+    # Edge in lookups
     node_edges_in_lookups: int = 0
+    # Times an edge was changed (flow changed, etc.)
     edge_modifications: int = 0
+    # Times an edge was created
     edge_creations: int = 0
+    # Times an edge was deleted
     edge_deletions: int = 0
 
     def __str__(self):
@@ -48,6 +55,11 @@ edge_deletions: {self.edge_deletions}
 """
 
 class Node:
+    """
+    A node class which treats the [Node] like a [str]
+    in almost always. We use this instead of just [str]
+    so that it can store additional fields--if desired.
+    """
     name: str
 
     def __init__(self, name: str):
@@ -94,6 +106,13 @@ class Edge:
         return f"capacity: {self.capacity}, flow: {self.flow}"
 
 class Graph(Protocol):
+    """
+    The interface all [Graph] classes must fullfill,
+    and a few helper functions for any graph.
+
+    Each graph must have a fixed set of edges.
+    """
+
     source: Node
     sink: Node
     metrics: Metrics
@@ -141,32 +160,6 @@ class Graph(Protocol):
         Returns [True] if the [Node], [item], is in the graph
         """
         ...
-
-    def valid_network(self):
-        """
-        Returns [True] if the graph is a valid network. That is, the following constraints hold:
-        * The graph is acyclic; and
-        * Every edge has a non-negative capacity and flow
-        """
-        visited = set()
-        working = [self.source]
-
-        # TODO: Cycle checking. This isn't realllly needed, but could help
-
-        while len(working) > 0:
-            next = working.pop(0)
-            if next in visited:
-                return False
-            visited.add(next)
-
-            for node in self[next, Node]:
-                if node not in visited and node not in working:
-                    working.append(node)
-
-                edge = self[next, node]
-                if not edge.valid():
-                    return False
-        return True
 
 class AdjacencyList(Graph):
     """A graph represented by an adjacency list
@@ -271,9 +264,6 @@ class AdjacencyList(Graph):
     def __contains__(self, item: Node):
         return item in self.list
 
-    def valid_network(self):
-        return super().valid_network()
-
     def __str__(self) -> str:
         # make node string
         nodes = [u.name for u in self.nodes()]
@@ -296,11 +286,16 @@ Nodes: {node_str}
 """
 
 class AdjacencyMatrix(Graph):
+    """
+    A graph represented by an adjacency matrix
+
+    Note: This implementation is rather slow.
+    """
     def __init__(self, node: set[Node]):
         """initializes a graph represented by an adjacency matrix
 
         Args:
-            edges: the initial number of nodes to support
+            edges: the set of nodes to support
 
         """
         self.metrics = Metrics()
@@ -426,9 +421,6 @@ class AdjacencyMatrix(Graph):
 
     def __contains__(self, item: Node):
         return item in self.node_list
-
-    def valid_network(self):
-        return super().valid_network()
 
     def __str__(self) -> str:
         # make node string
