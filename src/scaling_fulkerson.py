@@ -12,6 +12,12 @@ def find_max_flow(
     sink: Node | None = None,
     search_function=dfs,
 ) -> int:
+    """Find the maximum flow using the Scaling Ford-Fulkerson algorithm.
+
+    Uses BFS or DFS to find augmenting paths based on the scaling
+    factor delta. Updates edge flows and collects performance metrics.
+    Returns the total maximum flow from source to sink.
+    """
     if source is None:
         source = graph.source
     if sink is None:
