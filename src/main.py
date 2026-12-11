@@ -16,8 +16,12 @@ graph_generation_set = {
 }
 
 def input_options(graph_class = graphs.AdjacencyList):
-    # Generate graph
+    """
+    Ask the stdin for input options on what type of graph to create,
+    and the creation parameters.
+    """
 
+    # Query generation method
     graph_generation = None
     while not graph_generation:
         print("Types: " + ', '.join(graph_generation_set))
@@ -29,6 +33,7 @@ def input_options(graph_class = graphs.AdjacencyList):
         else:
             print("Invalid graph generation type")
 
+    # Query options for each type of graph
     graph = None
     print("=== Generation Options")
     if graph_generation == "random":
