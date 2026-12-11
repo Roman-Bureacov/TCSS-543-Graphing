@@ -18,10 +18,8 @@ def find_max_flow(
     factor delta. Updates edge flows and collects performance metrics.
     Returns the total maximum flow from source to sink.
     """
-    if source is None:
-        source = graph.source
-    if sink is None:
-        sink = graph.sink
+    if source is None: source = graph.source
+    if sink is None: sink = graph.sink
     if source is None or sink is None:
         raise ValueError("Missing source or sink")
 
@@ -92,11 +90,3 @@ def find_max_flow(
                 edge.flow = edge.capacity - remainder
 
     return max_flow
-
-
-def main():
-    print(f"scaling_fulkerson.py")
-
-
-if __name__ == "__main__":
-    main()

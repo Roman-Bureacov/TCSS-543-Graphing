@@ -55,42 +55,10 @@ edge_creations: {self.edge_creations}
 edge_deletions: {self.edge_deletions}
 """
 
-class Node:
-    """
-    A node class which treats the [Node] like a [str]
-    in almost always. We use this instead of just [str]
-    so that it can store additional fields--if desired.
-
-    overloads the following operators:
-    `<`, `<=`, `>`, `>=`, `==`, `!=`
-
-    Provides support for hashing, string, and repr.
-
-    """
-    name: str
-
-    def __init__(self, name: str):
-        self.name = name
-
-    def __repr__(self):
-        return self.name
-    def __str__(self):
-        return self.name
-    def __hash__(self):
-        return self.name.__hash__()
-
-    def __lt__(self, other):
-        return self.name < other.name
-    def __le__(self, other):
-        return self.name <= other.name
-    def __eq__(self, other):
-        return type(other) == Node and self.name == other.name
-    def __ne__(self, other):
-        return self.name != other.name
-    def __ge__(self, other):
-        return self.name >= other.name
-    def __gt__(self, other):
-        return self.name > other.name
+Node = str
+"""
+A node is represented by a string
+"""
 
 class Edge:
     """The data object for a single edge in the graph.
@@ -114,14 +82,6 @@ class Edge:
             the remaining capacity
         """
         return self.capacity - self.flow
-
-    def valid(self) -> bool:
-        """Check if the flow over this edge is in bounds.
-
-        Returns:
-            if the flow over this edge is within 0 and the capacity of this edge.
-        """
-        return self.capacity >= self.flow >= 0
 
     def __str__(self):
         return f"capacity: {self.capacity}, flow: {self.flow}"
@@ -198,7 +158,7 @@ class Graph(Protocol):
         ...
 
     def __setitem__(self, subscript: tuple[Node, Node], value: Edge | None):
-        """Defines an edge for two nodes
+        """Defines an edge between two nodes
 
         Args:
             subscript: a 2-tuple of two nodes
@@ -243,9 +203,9 @@ class AdjacencyList(Graph):
         self.source = self.sink = None
         self.list = dict()
         for node in edges:
-            if node.name == 's':
+            if str(node) == 's':
                 self.source = node
-            elif node.name == 't':
+            elif str(node) == 't':
                 self.sink = node
 
             self.list[node] = dict()
@@ -345,7 +305,7 @@ class AdjacencyList(Graph):
     @override
     def __str__(self) -> str:
         # make node string
-        nodes = [u.name for u in self.nodes()]
+        nodes = [str(u) for u in self.nodes()]
         nodes.sort()
         node_str = ', '.join(nodes)
 
@@ -390,9 +350,9 @@ class AdjacencyMatrix(Graph):
         self.matrix: list[Edge] = [None for _ in range(len(self.node_list)**2)]
 
         for node in self.node_list:
-            if node.name == 's':
+            if str(node) == 's':
                 self.source = node
-            elif node.name == 't':
+            elif str(node) == 't':
                 self.sink = node
 
         if not self.source:
@@ -512,7 +472,7 @@ class AdjacencyMatrix(Graph):
     @override
     def __str__(self) -> str:
         # make node string
-        node_text = ', '.join(node.name for node in self.node_list)
+        node_text = ', '.join(str(node) for node in self.node_list)
 
         edge_text = ''
         edge_count = 0
@@ -888,40 +848,4 @@ def copy_graph(graph: Graph, output_class: type[Graph] = AdjacencyList) -> Graph
                 graph[from_node, to_node] = copy.deepcopy(edge)
 
     return graph
-
-def verify(graph: Graph, value: int):
-    """Independent flow certificate: feasibility and residual min-cut.
-
-    Args:
-        graph: the graph to be verified
-        value: the expected value of flow
-
-    Raises:
-        AssertionError: if graph has invalid flow or there is still a possible augmenting path remaining
-    """
-
-    nodes = graph.nodes()
-    balance = dict.fromkeys(nodes, 0)
-    residual = {u: set() for u in nodes}
-    for u in nodes:
-        for v in graph[u, Node]:
-            e = graph[u, v]
-            if not 0 <= e.flow <= e.capacity:
-                raise AssertionError(f'Invalid edge flow {u}->{v}')
-            balance[u] -= e.flow
-            balance[v] += e.flow
-            if e.capacity > e.flow: residual[u].add(v)
-            if e.flow > 0: residual[v].add(u)
-    for u in nodes:
-        expected = -value if u == graph.source else (value if u == graph.sink else 0)
-        if balance[u] != expected:
-            raise AssertionError(f'Flow conservation failed at {u}')
-    seen = {graph.source}
-    stack = [graph.source]
-    while stack:
-        for v in residual[stack.pop()] - seen:
-            seen.add(v)
-            stack.append(v)
-    if graph.sink in seen:
-        raise AssertionError('Residual augmenting path remains')
 

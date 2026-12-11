@@ -89,6 +89,41 @@ def fresh_graph(names, edges):
     graph.metrics = Metrics()
     return graph
 
+def verify(graph: Graph, value: int):
+    """Independent flow certificate: feasibility and residual min-cut.
+
+    Args:
+        graph: the graph to be verified
+        value: the expected value of flow
+
+    Raises:
+        AssertionError: if graph has invalid flow or there is still a possible augmenting path remaining
+    """
+
+    nodes = graph.nodes()
+    balance = dict.fromkeys(nodes, 0)
+    residual = {u: set() for u in nodes}
+    for u in nodes:
+        for v in graph[u, Node]:
+            e = graph[u, v]
+            if not 0 <= e.flow <= e.capacity:
+                raise AssertionError(f'Invalid edge flow {u}->{v}')
+            balance[u] -= e.flow
+            balance[v] += e.flow
+            if e.capacity > e.flow: residual[u].add(v)
+            if e.flow > 0: residual[v].add(u)
+    for u in nodes:
+        expected = -value if u == graph.source else (value if u == graph.sink else 0)
+        if balance[u] != expected:
+            raise AssertionError(f'Flow conservation failed at {u}')
+    seen = {graph.source}
+    stack = [graph.source]
+    while stack:
+        for v in residual[stack.pop()] - seen:
+            seen.add(v)
+            stack.append(v)
+    if graph.sink in seen:
+        raise AssertionError('Residual augmenting path remains')
 
 def main():
     # Generate all input graphs for the experiment
@@ -136,7 +171,7 @@ def main():
 
                 # Collect metrics before verification
                 metrics = asdict(graph.metrics)  # before verification
-                graphs.verify(graph, value)  # capacity, conservation, residual optimality
+                verify(graph, value)  # capacity, conservation, residual optimality
                 if expected is None:
                     expected = value
 
@@ -160,7 +195,6 @@ def main():
                 print(f'[{count}/{total}] {graph_id} {label}: '
                       f'{runtime:.3f} ms, flow={value}', flush=True)
     print(f'Finished {count} verified executions. Results: {output}')
-
 
 if __name__ == '__main__':
     main()

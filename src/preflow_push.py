@@ -17,14 +17,15 @@ def find_max_flow(
     The input graph must initially have zero flow and nonnegative capacities.
     Updates the original edges in place and returns the maximum flow value.
 
-    This uses the `preflow-push` algorithm to solve the maximum flow problem.
-
     NOTE: This is implemented rather inefficently
 
     Args:
         graph: The graph to check the flow of. The flow should start at 0 on all edges.
         source: The source node to start at.
         sink: The sink node to end at.
+
+    Returns:
+        int: the max flow of the graph
     """
 
     if source is None: source = graph.source
@@ -141,8 +142,7 @@ def find_max_flow(
     # of all of the edges into it (as no flow can leave the sink)
     return excess[sink]
 
-
-def main():
+if __name__ == "__main__":
     """ Testing function """
     import graphs
     graph = graphs.generate_bipartite(10, 10, 1, 3)
@@ -152,7 +152,3 @@ def main():
     print("Maximum flow:", find_max_flow(graph))
     print(graph)
     print(graph.metrics)
-
-
-if __name__ == "__main__":
-    main()

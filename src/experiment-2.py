@@ -28,12 +28,11 @@ graph_generators = \
     for n in size_options
 ]
 
-
-# each of the following is (name, solver) -> the solver is a function that takes a graph and returns its max flow
-# every solver is run on a copy of the graph as they modify the flow
+ # each of the following is (name, solver) -> the solver is a function that takes a graph and returns its max flow
+ # every solver is run on a copy of the graph as they modify the flow
 graph_solvers =\
 [
-    # both version of the ford-fulkerson algorith with BFS and DFS
+     # both version of the ford-fulkerson algorith with BFS and DFS
     ("ford-fulkerson BFS", lambda graph :
         ford_fulkerson.find_max_flow(graph, path_finder=ford_fulkerson.BFS)),
     ("ford-fulkerson DFS", lambda graph :
