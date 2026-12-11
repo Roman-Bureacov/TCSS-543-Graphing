@@ -5,9 +5,7 @@ from pathlib import Path
 
 
 def main():
-    root = Path(__file__).resolve().parent
-    sys.path.insert(0, str(root / 'src'))
-    test_dir = root / 'test'
+    test_dir = Path(__file__).resolve().parent
     if not test_dir.is_dir():
         print(f'Test directory not found: {test_dir}', file=sys.stderr)
         return 1

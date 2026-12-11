@@ -8,7 +8,7 @@ from time import perf_counter_ns
 from graphs import Node, Edge, Metrics, AdjacencyList, generate_mesh, generate_random
 import ford_fulkerson as ff
 import scaling_fulkerson as sff
-from main import algos as existing_algos
+from run import algs as existing_algos
 from verify import verify
 
 # Explicitly select both path-finding methods; reuse the registered Preflow-Push.
@@ -36,7 +36,7 @@ def generate_structure(topology, size, seed):
         for u in left:
             if not any(a == u for a, b in edges):
                 edges.add((u, rng.choice(right)))
-        
+
         # Make sure every right node has at least one incoming edge
         for v in right:
             if not any(b == v for a, b in edges):
@@ -105,7 +105,7 @@ def main():
 
     count = 0
     # Use a fixed seed to keep the execution order reproducible
-    order_rng = random.Random(543) 
+    order_rng = random.Random(543)
 
     # Total number of algorithm executions
     total = len(inputs) * len(algos)
@@ -145,7 +145,7 @@ def main():
                 if value != expected or value <= 0:
                     raise ValueError(f'Unexpected max flow on {graph_id}: {value}')
 
-                # Export graph properties and algorithm results   
+                # Export graph properties and algorithm results
                 writer.writerow(dict(graph_id=graph_id, topology=topology,
                     target_nodes=size, nodes=len(names), edges=len(edges),
                     density=len(edges)/(len(names)*(len(names)-1)),

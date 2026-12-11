@@ -15,8 +15,6 @@ graph_generation_set = {
     "import",
 }
 
-
-
 def input_options(graph_class = graphs.AdjacencyList):
     # Generate graph
 

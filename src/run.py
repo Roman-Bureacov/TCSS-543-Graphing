@@ -7,23 +7,22 @@ import scaling_fulkerson
 import ford_fulkerson
 import preflow_push
 
+backends = [
+    ("list",   graphs.AdjacencyList),
+    ("matrix", graphs.AdjacencyMatrix),
+]
+
+algs = [
+    ("scaling fulkerson", scaling_fulkerson.find_max_flow),
+    ("ford fulkerson", ford_fulkerson.find_max_flow),
+    ("preflow-push", preflow_push.find_max_flow),
+]
 
 def run_algs(graph):
     """
     Run all of the max flow algorithms on the given [graph],
     using every graph backend.
     """
-    backends = [
-        ("list",   graphs.AdjacencyList),
-        ("matrix", graphs.AdjacencyMatrix),
-    ]
-
-    algs = [
-        ("scaling fulkerson", scaling_fulkerson.find_max_flow),
-        ("ford fulkerson", ford_fulkerson.find_max_flow),
-        ("preflow-push", preflow_push.find_max_flow),
-    ]
-
     flows = set()
     for backend_name, backend in backends:
         for solver_name, solver in algs:
