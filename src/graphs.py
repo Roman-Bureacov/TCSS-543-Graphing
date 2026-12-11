@@ -380,9 +380,9 @@ class AdjacencyMatrix(Graph):
             if type(snd) != Node:
                 raise IndexError(f"Second tuple elment is not a Node! {type(snd)} {subscript}")
 
-            row_len = len(self.node_list)
-            row_idx = self.node_index[fst]
-            col_idx = self.node_index[snd]
+            row_len: int = len(self.node_list)
+            row_idx: int = self.node_index[fst]
+            col_idx: int = self.node_index[snd]
 
             old = self.matrix[row_len * row_idx + col_idx]
 
@@ -409,10 +409,9 @@ class AdjacencyMatrix(Graph):
             if type(snd) != Node:
                 raise IndexError(f"Second tuple elment is not a Node! {type(snd)} {subscript}")
 
-            row_len = len(self.node_list)
-            row_idx = self.node_index[fst]
-
-            col_idx = self.node_index[snd]
+            row_len: int = len(self.node_list)
+            row_idx: int = self.node_index[fst]
+            col_idx: int = self.node_index[snd]
 
             self.metrics.edge_deletions += 1
             self.matrix[row_len * row_idx + col_idx] = None
