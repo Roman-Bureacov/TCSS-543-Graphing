@@ -1,3 +1,7 @@
+"""
+The FIFO Preflow-push max flow algorithm
+"""
+
 from collections import deque
 from graphs import Graph, Node, AdjacencyList, Edge, Metrics
 
@@ -14,6 +18,13 @@ def find_max_flow(
     Updates the original edges in place and returns the maximum flow value.
 
     This uses the `preflow-push` algorithm to solve the maximum flow problem.
+
+    NOTE: This is implemented rather inefficently
+
+    Args:
+        graph: The graph to check the flow of. The flow should start at 0 on all edges.
+        source: The source node to start at.
+        sink: The sink node to end at.
     """
 
     if source is None: source = graph.source
@@ -24,11 +35,14 @@ def find_max_flow(
     if source not in nodes or sink not in nodes:
         raise ValueError("Source and sink must belong to the graph")
 
+    # Side channel storage for node properties
     height = {node: 0 for node in nodes}
     excess = {node: 0 for node in nodes}
 
+    # The source is always the heighest
     height[source] = len(nodes)
 
+    # Queue of nodes to process
     active = deque()
 
     def residual_capacity(node_from: Node, node_to: Node, forward: bool) -> int:
@@ -66,6 +80,8 @@ def find_max_flow(
         was_inactive = excess[node_to] == 0
         excess[node_from] -= amount
         excess[node_to] += amount
+
+        # Only add it to the queue if it wasn't in there before, and there's work to be done on it.
         if was_inactive and excess[node_to] > 0:
             if node_to != source and node_to != sink:
                 active.append(node_to)
@@ -76,7 +92,9 @@ def find_max_flow(
         """
 
         min_height = min(
+            # Higher than the lowest node it goes to (and has remaining capacity)
             min((height[other] for other in graph[target, Node] if residual_capacity(target, other,  True) > 0), default=float("inf")),
+            # Higher than the lowest node that goes to it (and has flow to remove)
             min((height[other] for other in graph[Node, target] if residual_capacity(target, other, False) > 0), default=float("inf")),
         )
 
@@ -92,25 +110,35 @@ def find_max_flow(
     while active:
         node_from = active.popleft()
 
+        # Cache the neighbors of the node for the following loop.
+        # This includes the residual edges, represented by the 'False'
         neighbors = [(node_to,  True) for node_to in graph[node_from, Node]] + \
                     [(node_to, False) for node_to in graph[Node, node_from]]
 
         current = 0
+        # While we have flow to push,
         while excess[node_from] > 0:
+            # If we have run through all of our neighbors,
+            # relabel and look through them again
             if current == len(neighbors):
                 relabel(node_from)
                 current = 0
                 continue
 
+            # Choose a neighbor, find how much we can push there
             node_to, forward = neighbors[current]
             residual = residual_capacity(node_from, node_to, forward)
 
+            # push as much as we can iff it's not too steep
             if residual > 0 and height[node_from] == height[node_to] + 1:
                 amount = min(excess[node_from], residual)
                 push(node_from, node_to, forward, amount)
             else:
+                # If we cannot, we need to go higher.
                 current += 1
 
+    # The excess at the sink will be the same as the input
+    # of all of the edges into it (as no flow can leave the sink)
     return excess[sink]
 
 

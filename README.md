@@ -3,6 +3,17 @@ Project repository for TCSS 543 final project, the one about graphs
 
 ## Software
 *Python* version 3.13.15
+*OS* Linux 7.2.12-xanmod1
+
+## Structure
+`./src` contains all of the source file for running the code.
+`./src/run.py` and `./src/main.py` are the main entry points to run.
+
+`./src/graphs.py` stores the graph ADT and generation functions.
+`./src/ford_fulkerson.py`, `./src/scaling_fulkerson.py`, and `./src/preflow_push.py` store the max flow algorithms
+`./src/experiment-1.py` and `./src/experiment-2.py` store the experiments
+
+`./data/*.txt` store all of the test cases. Most of which are from the provided test files.
 
 ## Running
 There are two ways to run our code: [Graph Generation](#Graph-Generation) and [Input Files](#Input-Files)
@@ -18,33 +29,59 @@ Then follow instructions
 ```
 > python3 ./src/main.py
 
-Types: random, bipartite, mesh, import
+Types: import, bipartite, random, mesh
 Select graph generation method: random
 
 === Generation Options
 number of nodes: 10
-edge probability: 0.25
+edge probability: 0.75
 minimum edge weight: 1
-maximum edge weight: 10
+maximum edge weight: 100
 
 === Graph
 
 Nodes: n0, n1, n2, n3, n4, n5, n6, n7, s, t
-4 Edges:
+29 Edges:
 (u,	v,	weight)
-n7	t	capacity: 9, flow: 0
+n1	n2	capacity: 88, flow: 0
+n1	n5	capacity: 91, flow: 0
+n1	n7	capacity: 42, flow: 0
+n1	t	capacity: 10, flow: 0
+n0	n2	capacity: 66, flow: 0
+n0	n3	capacity: 38, flow: 0
+n0	n4	capacity: 70, flow: 0
+n0	n6	capacity: 23, flow: 0
+n0	n7	capacity: 18, flow: 0
+n0	t	capacity: 87, flow: 0
+n4	n6	capacity: 57, flow: 0
+n4	n7	capacity: 50, flow: 0
+n4	t	capacity: 57, flow: 0
+n5	n6	capacity: 57, flow: 0
+n5	t	capacity: 88, flow: 0
+s	n0	capacity: 91, flow: 0
+s	n1	capacity: 31, flow: 0
+s	n3	capacity: 12, flow: 0
+s	n4	capacity: 2, flow: 0
+s	n6	capacity: 99, flow: 0
+n6	n7	capacity: 27, flow: 0
+n2	n4	capacity: 83, flow: 0
+n2	n6	capacity: 57, flow: 0
+n2	n7	capacity: 90, flow: 0
+n3	n4	capacity: 55, flow: 0
+n3	n5	capacity: 99, flow: 0
+n3	n6	capacity: 72, flow: 0
+n3	n7	capacity: 27, flow: 0
 n3	t	capacity: 6, flow: 0
-n1	n3	capacity: 10, flow: 0
-n1	n4	capacity: 5, flow: 0
 
 
 === Results
-      list ->  scaling fulkerson -> max flow: 0 runtime: 0.0550 ms
-      list ->     ford fulkerson -> max flow: 0 runtime: 0.0316 ms
-      list ->       preflow-push -> max flow: 0 runtime: 0.0128 ms
-    matrix ->  scaling fulkerson -> max flow: 0 runtime: 0.0464 ms
-    matrix ->     ford fulkerson -> max flow: 0 runtime: 0.0323 ms
-    matrix ->       preflow-push -> max flow: 0 runtime: 0.0112 ms```
+      list ->  scaling fulkerson -> max flow: 136 runtime: 0.2563 ms
+      list ->     ford fulkerson -> max flow: 136 runtime: 0.1493 ms
+      list ->       preflow-push -> max flow: 136 runtime: 0.4852 ms
+    matrix ->  scaling fulkerson -> max flow: 136 runtime: 0.2035 ms
+    matrix ->     ford fulkerson -> max flow: 136 runtime: 0.1500 ms
+    matrix ->       preflow-push -> max flow: 136 runtime: 0.3614 ms
+```
 
 ### Input Files
 *Command:*

@@ -171,7 +171,7 @@ class Graph(Protocol):
             subscript: a 2-tuple of either two nodes, class name `Node` and a node, or a node and class name `Node`
 
         Examples:
-            
+
             Given that `u` and `v` are Node objects in memory and `some_graph` is of type `Graph(Protocol)`::
 
                 some_graph[u, v] // returns the Edge from u to v.
@@ -457,9 +457,9 @@ class AdjacencyMatrix(Graph):
             if type(snd) != Node:
                 raise IndexError(f"Second tuple element is not a Node! {type(snd)} {subscript}")
 
-            row_len = len(self.node_list)
-            row_idx = self.node_index[fst]
-            col_idx = self.node_index[snd]
+            row_len: int = len(self.node_list)
+            row_idx: int = self.node_index[fst]
+            col_idx: int = self.node_index[snd]
 
             old = self.matrix[row_len * row_idx + col_idx]
 
@@ -487,10 +487,9 @@ class AdjacencyMatrix(Graph):
             if type(snd) != Node:
                 raise IndexError(f"Second tuple element is not a Node! {type(snd)} {subscript}")
 
-            row_len = len(self.node_list)
-            row_idx = self.node_index[fst]
-
-            col_idx = self.node_index[snd]
+            row_len: int = len(self.node_list)
+            row_idx: int = self.node_index[fst]
+            col_idx: int = self.node_index[snd]
 
             self.metrics.edge_deletions += 1
             self.matrix[row_len * row_idx + col_idx] = None
@@ -525,9 +524,9 @@ Nodes: {node_text}
 {edge_text}
 """
 
-def generate_random(n: int, 
+def generate_random(n: int,
                     p: float,
-                    min_weight: int = 1, 
+                    min_weight: int = 1,
                     max_weight: int = 1,
                     rand: random.Random = random.Random(),
                     graph_class: type[Graph] = AdjacencyList) -> Graph:
@@ -880,4 +879,32 @@ def copy_graph(graph: Graph, output_class: type[Graph] = AdjacencyList) -> Graph
                 graph[from_node, to_node] = copy.deepcopy(edge)
 
     return graph
+
+def verify(graph, value):
+    """Independent flow certificate: feasibility and residual min-cut."""
+
+    nodes = graph.nodes()
+    balance = dict.fromkeys(nodes, 0)
+    residual = {u: set() for u in nodes}
+    for u in nodes:
+        for v in graph[u, Node]:
+            e = graph[u, v]
+            if not 0 <= e.flow <= e.capacity:
+                raise AssertionError(f'Invalid edge flow {u}->{v}')
+            balance[u] -= e.flow
+            balance[v] += e.flow
+            if e.capacity > e.flow: residual[u].add(v)
+            if e.flow > 0: residual[v].add(u)
+    for u in nodes:
+        expected = -value if u == graph.source else value if u == graph.sink else 0
+        if balance[u] != expected:
+            raise AssertionError(f'Flow conservation failed at {u}')
+    seen = {graph.source}
+    stack = [graph.source]
+    while stack:
+        for v in residual[stack.pop()] - seen:
+            seen.add(v)
+            stack.append(v)
+    if graph.sink in seen:
+        raise AssertionError('Residual augmenting path remains')
 
